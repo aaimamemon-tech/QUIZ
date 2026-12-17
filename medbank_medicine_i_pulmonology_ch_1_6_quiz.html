@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medbank Medicine-I — Pulmonology (Ch 1–6) Interactive Quiz</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom subtle scrollbar for navigator and chapter bar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlide 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Hidden file input for JSON restore -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" />
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3">
+      <!-- Row 1: Title, Timer, Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Medbank Medicine-I — Pulmonology (Ch 1–6)
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              3rd Edition • <span class="font-semibold text-blue-600 dark:text-blue-400">228 Qs</span> • Auto-Saved Locally
+            </p>
+          </div>
+        </div>
+
+        <!-- Timer & Utility Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Clickable Live Timer -->
+          <button id="timerBtn" type="button" title="Click or press Space to Pause/Resume Timer"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-mono font-semibold transition">
+            <span id="timerIcon" class="text-blue-600 dark:text-blue-400"></span>
+            <span id="timerDisplay">00:00:00</span>
+            <span id="pausedBadge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Paused</span>
+          </button>
+
+          <!-- Navigator Toggle -->
+          <button id="navToggleBtn" type="button" title="Toggle Question Navigator (N)"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+            </svg>
+            <span class="hidden md:inline">Grid</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+
+          <!-- JSON Export -->
+          <button id="exportBtn" type="button" title="Export Progress & Wrong Bank (.json)"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span class="hidden lg:inline">Backup</span>
+          </button>
+
+          <!-- JSON Import -->
+          <button id="importBtn" type="button" title="Restore Progress from JSON Backup"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span class="hidden lg:inline">Restore</span>
+          </button>
+
+          <!-- Reset Modal Trigger -->
+          <button id="resetBtn" type="button" title="Reset Quiz Progress"
+            class="p-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 transition flex items-center gap-1 text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span class="hidden md:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Mode Switcher + Progress Bar -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button id="modePracticeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Practice Mode</button>
+          <button id="modeExamBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Exam Mode</button>
+          <button id="modeDrillBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>Drill Wrong Bank</span>
+            <span id="wrongBankBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-600 text-white font-bold">0</span>
+          </button>
+        </div>
+
+        <!-- Live Stats Pill -->
+        <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          <span id="headerProgressText" class="font-medium">0 / 228 answered</span>
+          <div class="w-24 sm:w-32 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="headerProgressBar" class="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Chapter Filter Bar -->
+      <div id="chapterFilterBar" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Dismissible Welcome Back Banner -->
+    <div id="welcomeBackBanner" class="hidden rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 shadow-md animate-fade-slide">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="p-2 rounded-xl bg-white/15 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base">Welcome Back! Your progress was restored.</h2>
+            <p id="welcomeBackStats" class="text-xs sm:text-sm text-blue-100 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="jumpUnansweredBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs sm:text-sm shadow-sm transition">
+            Jump to First Unanswered
+          </button>
+          <button id="dismissWelcomeBtn" type="button" aria-label="Dismiss banner"
+            class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Question Navigator Grid -->
+    <section id="navigatorPanel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm animate-fade-slide">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Question Navigator</h3>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Correct</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Incorrect</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block"></span> Answered (Exam)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Starred</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border-2 border-blue-600 inline-block"></span> Current</span>
+        </div>
+      </div>
+      <div id="navigatorGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-15 gap-1.5 max-h-64 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- Exam Results Dashboard (Shown after Exam Submission) -->
+    <section id="examResultsPanel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 animate-fade-slide"></section>
+
+    <!-- Empty Drill State -->
+    <section id="emptyDrillPanel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center shadow-sm space-y-3">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">Your Wrong / Starred Bank is Empty!</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        Questions you answer incorrectly or bookmark with the star button (<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">S</kbd>) will appear here for focused drilling.
+      </p>
+      <button id="returnPracticeBtn" type="button" class="mt-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+        Return to Practice Mode
+      </button>
+    </section>
+
+    <!-- Active Question Card -->
+    <article id="questionCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-fade-slide">
+      <!-- Card Top Meta Bar -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="qCounterBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 text-xs font-bold">Q 1 / 228</span>
+          <span id="qChapterBadge" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">Ch 1: Obstructive Lung Diseases</span>
+          <span id="qMissBadge" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold">Missed 1×</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Mark as Mastered Button -->
+          <button id="masteredBtn" type="button" title="Remove from Wrong/Starred Bank"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>Mark as Mastered</span>
+          </button>
+
+          <!-- One-Click Copy Anki Card -->
+          <button id="ankiCopyBtn" type="button" title="Copy Basic + Cloze Anki Cards"
+            class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span id="ankiCopyText">Copy Anki</span>
+          </button>
+
+          <!-- Star / Bookmark Button -->
+          <button id="starBtn" type="button" title="Bookmark / Star Question (S)"
+            class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition">
+            <svg id="starIcon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Stem & Options -->
+      <div class="p-4 sm:p-6 space-y-5">
+        <h2 id="qStem" class="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-100"></h2>
+
+        <div id="optionsContainer" class="space-y-2.5"></div>
+
+        <!-- Explanation Box (Practice Mode / Post-Exam) -->
+        <div id="explanationBox" class="hidden rounded-xl border p-4 space-y-2 animate-fade-slide">
+          <div class="flex items-center justify-between gap-2">
+            <span id="explanationStatus" class="text-sm font-bold"></span>
+            <span id="explanationRef" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200"></span>
+          </div>
+          <p id="explanationText" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+        </div>
+      </div>
+
+      <!-- Card Footer Navigation -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <button id="prevBtn" type="button"
+          class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+          Previous
+        </button>
+
+        <div class="flex items-center gap-2">
+          <!-- Submit Exam Button (Only visible in unsubmitted Exam Mode) -->
+          <button id="submitExamBtn" type="button"
+            class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            Submit Exam
+          </button>
+
+          <button id="nextBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            Next
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Compact Keyboard Shortcut Legend Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-3 px-4 mt-auto">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+      <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">A–E</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">1–5</kbd> Select</span>
+      <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">→</kbd> Prev / Next</span>
+      <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">S</kbd> Star</span>
+      <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">N</kbd> Navigator</span>
+      <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">Space</kbd> Pause/Resume Timer</span>
+    </div>
+  </footer>
+
+  <!-- Flexible Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-fade-slide">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset Quiz Progress</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Choose whether to preserve your Wrong Questions Bank.</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        Resetting clears your selected answers, exam submission status, and study timer.
+      </p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button id="resetKeepWrongBtn" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          Reset Quiz (Keep Wrong Bank)
+        </button>
+        <button id="resetClearAllBtn" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+          Full Reset (Clear Wrong Bank Too)
+        </button>
+        <button id="resetCancelBtn" type="button"
+          class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * MEDBANK MEDICINE-I (3RD EDITION) — PULMONOLOGY (CHAPTERS 1–6)
+     * Complete 228-Question Bank
+     * Format: [id, ch, qNum, stem, optionsArray, ansIndex, explanation, ref]
+     *************************************************************************/
+    const CHAPTERS = {
+      0: { name: "All Chapters", short: "All", count: 228 },
+      1: { name: "Ch 1: Obstructive Lung Diseases", short: "Ch 1: Obstructive", count: 56 },
+      2: { name: "Ch 2: Restrictive Lung Diseases", short: "Ch 2: Restrictive", count: 31 },
+      3: { name: "Ch 3: Upper Airway", short: "Ch 3: Upper Airway", count: 7 },
+      4: { name: "Ch 4: Pulmonary Infections", short: "Ch 4: Infections", count: 69 },
+      5: { name: "Ch 5: Critical Pulmonary Care", short: "Ch 5: Critical Care", count: 47 },
+      6: { name: "Ch 6: Lung Cancer", short: "Ch 6: Lung Cancer", count: 18 }
+    };
+
+    const RAW_QUESTIONS = [
+      // ==================== CHAPTER 1: Obstructive Lung Diseases (56) ====================
+      [1, 1, 1, "A 25-year-old patient with asthma presents to the ER with SOB and a history of frequent exacerbations. O/E HR 96 bpm, RR 21/min, and SpO2 is 94%. The mucous membranes appear pink, and there are no signs of arrhythmia. What is the best way to assess the severity of asthma in this patient?", ["Premature ventricular contractions", "Pink mucous membrane", "Respiratory rate 21", "SpO2 94%", "Heart rate 96"], 3, "The severity of asthma can be gauged by evaluating oxygen saturation (SpO2). In this case, SpO2 of 94% suggests mild to moderate respiratory distress.", "Davidson, p. 568"],
+      [2, 1, 2, "A 10-year-old boy was brought to OPD with complaint of recurrent wheezing and difficulty breathing. He gives a history of daytime symptoms <2/week and nighttime symptoms <2/month. FEV1 is >80% with PEF variability of 30%. What is the best management option for this patient?", ["Nebulization with beta agonists", "Inhaled beta-2 agonist", "Oral steroids", "Montelukast", "Oral bronchodilator"], 1, "Intermittent asthma with infrequent symptoms is managed with short-acting beta-2 agonists (SABA) for quick relief.", "Davidson's Medicine, p. 571"],
+      [3, 1, 3, "A patient with acute asthma exacerbation presents unable to speak in full sentences, with a SpO2 of 88%. He has been managed with supplemental O2, salbutamol, oral steroids, and SAMA, but there is no improvement. What is the next step in management?", ["Non-invasive ventilation", "IV magnesium", "IV hydration", "IV steroids", "IV hydrocortisone"], 1, "In a patient with acute asthma exacerbation who is not responding to initial management, the next step is to administer IV magnesium sulfate. It is a bronchodilator that helps relax bronchial smooth muscle in severe exacerbations.", "Davidson, p. 571"],
+      [4, 1, 4, "A 35-year-old male with history of asthma and no regular medications presents with acute severe exacerbation of asthma. His FEV1 is 50%. What will be the best initial treatment?", ["Long-acting beta agonist with IV steroid", "Short-acting beta-agonists and oxygen", "Systemic steroid", "IV magnesium", "IV ipratropium"], 1, "Initial treatment for acute severe asthma includes high-concentration oxygen and inhaled short-acting bronchodilators.", "Davidson's, p. 573"],
+      [5, 1, 5, "A 25-year-old male k/c of asthma was brought to the ER with shortness of breath and vomiting for 3 hours. His PEF reached 50%. He was started on oxygen and bronchodilators immediately. What should be added to the treatment?", ["Inhaled corticosteroids", "IV hydrocortisone", "IV theophylline", "Oral aspirin", "Oral steroids"], 1, "IV hydrocortisone should be added for acute asthma in patients who are vomiting or unable to swallow oral steroids.", "Davidson's, p. 573"],
+      [6, 1, 6, "A patient with previously mild intermittent asthma now reports symptoms occurring >3 times per week for the past few months. What should be added to the current SABA therapy?", ["Theophylline", "Tiotropium", "Ipratropium", "Fluticasone", "Montelukast"], 3, "Increased symptom frequency indicates mild persistent asthma. The appropriate step-up treatment is a low-dose inhaled corticosteroid (fluticasone) in addition to SABA.", "Davidson, p. 571"],
+      [7, 1, 7, "A patient presents with recurrent episodes of SOB, cough, and prolonged expiratory wheeze, with a history of previous hospital admissions for similar complaints. What is the primary underlying mechanism responsible for these symptoms?", ["Type IV hypersensitivity", "Mast cell degranulation", "Bronchospasm", "Alveolar collapse", "Surfactant deficiency"], 1, "The hallmark of asthma involves early-phase hypersensitivity reactions triggered by mast cell degranulation, leading to bronchospasm, mucus production, and airway inflammation.", "Davidson, p. 570"],
+      [8, 1, 8, "An elderly man presents with chronic cough and SOB. Chest X-ray reveals hyperinflation and bilateral bullous changes predominantly in the lower lobes. What is the most likely diagnosis?", ["Idiopathic pulmonary fibrosis", "Alpha-1 antitrypsin deficiency", "Lung cancer", "Bronchiectasis", "Chronic bronchitis"], 1, "Hyperinflation and bullous changes predominantly in the lower lobes strongly suggest panacinar emphysema, most commonly caused by alpha-1 antitrypsin deficiency.", "Davidson, p. 578"],
+      [9, 1, 9, "A young asthmatic patient is brought to ER with generalized tonic-clonic seizures. He was vomiting excessively and looked drowsy. He was on regular medication for asthma. Lab reports show Na 115 mEq/L. How will you manage this patient?", ["Sodium valproate", "Ethosuximide", "Salbutamol", "Propofol", "IV saline"], 4, "Hypertonic IV saline (3%) is necessary to rapidly restore sodium levels in acute symptomatic hyponatremia with signs of cerebral edema such as seizures.", "Davidson's, p. 358"],
+      [10, 1, 10, "A young asthmatic patient is brought to ER with generalized tonic-clonic seizures. He was vomiting excessively and looked drowsy. He was on regular medication for asthma. Lab reports show Na 115 mEq/L. What is the cause of his seizures?", ["Bronchial edema", "Hyponatremia", "Amitriptyline", "Hypoxemia", "Hypercapnia"], 1, "The seizures are caused by severe hyponatremia resulting from gastrointestinal sodium losses due to excessive vomiting, leading to cerebral edema, delirium, and seizures.", "Davidson's, p. 357"],
+      [11, 1, 11, "A young female, k/c of asthma controlled on salbutamol and salmeterol/fluticasone, presents with increased daytime symptoms and frequent nighttime awakenings. What should be the next best step in management?", ["Add leukotriene antagonists", "Add mast cell stabilizers", "Add oral steroids", "Add LAMA", "Increase LABA"], 0, "Adding a leukotriene antagonist helps prevent bronchoconstriction and inflammation, providing additional symptom control when ICS/LABA alone is insufficient.", "Davidson, p. 571"],
+      [12, 1, 12, "A 52-year-old male known case of asthma presents with acute exacerbation. He is hypotensive and cyanosed with a silent chest. He was given O2 and SABA initially, but ABGs are still abnormal. What will be the indication for assisted ventilation in this patient?", ["Unable to complete a sentence in 1 min", "Increase in PaCO2", "Hypotension", "Rising pH", "Increase in SaO2"], 1, "An increase in PaCO2 (rising hypercapnia) is an indication for assisted ventilation in acute asthma exacerbation, along with coma, respiratory arrest, exhaustion, delirium, or deteriorating ABGs.", "Davidson's, p. 573"],
+      [13, 1, 13, "An asthmatic patient presented in ER with shortness of breath, confusion, and drowsiness. O/E he has clear lung sounds (silent chest). ABG analysis shows pH 7.1, PaO2 <60 mmHg, and PaCO2 >45 mmHg. Which of the following is the best management option for this patient?", ["Assisted ventilation", "IV hydrocortisone", "High-flow oxygen", "IV magnesium", "IV theophylline"], 0, "Assisted ventilation is indicated by severe respiratory acidosis (pH 7.1), elevated PaCO2 (>45 mmHg), hypoxemia, and altered mental status (confusion and drowsiness).", "Davidson's, p. 573"],
+      [14, 1, 14, "A chronic smoker presents with a productive cough for months. PFTs show an FEV1/FVC ratio of 60%. Which of the following is the most likely underlying pathology?", ["Airway destruction and fibrosis", "Pulmonary edema", "Pleural thickening", "Pleural plaques", "Alveolar hemorrhage"], 0, "Obstructive PFTs in a smoker with chronic productive cough suggest COPD/chronic bronchitis, characterized by airway destruction and peribronchiolar fibrosis.", "Davidson, p. 578"],
+      [15, 1, 15, "A 25-year-old male k/c of asthma presents with respiratory arrest. O/E: tachypnea and drowsiness. ABGs: pH <7, PaO2 55 mmHg, and PaCO2 60 mmHg. What is the preferred treatment option for this patient?", ["Assisted ventilation", "Glucocorticoids", "Aminophylline", "IV MgSO4", "Inhaled SABA"], 0, "Assisted ventilation is the preferred treatment for respiratory arrest with severe acidosis (pH <7) and hypercapnia (PaCO2 60 mmHg).", "Davidson's, p. 573"],
+      [16, 1, 16, "A 52-year-old male known case of COPD presents in ER with shortness of breath. ABG analysis shows pH 7.37, PaO2 55 mmHg, PaCO2 30 mmHg, HCO3 24 mEq/L. What is the most likely diagnosis?", ["Respiratory alkalosis compensated", "Respiratory acidosis compensated", "Respiratory failure type 1", "Respiratory failure type 2", "Diabetic ketoacidosis"], 2, "Type 1 respiratory failure is characterized by hypoxemia (PaO2 <60 mmHg) without hypercapnia (normal or low PaCO2). Type 2 features hypoxemia with hypercapnia.", "Davidson's, p. 565"],
+      [17, 1, 17, "A patient with COPD exacerbation is placed on 100% oxygen. He becomes lethargic, confused, and unconscious. He is on LTOT, hypotensive, and has a low respiratory rate. What is the cause of his decreased consciousness?", ["Pulmonary embolism", "Oxygen toxicity", "Hypercarbia", "Hypoxemia", "Atelectasis"], 2, "High-concentration oxygen in COPD patients can worsen V/Q mismatch and suppress hypoxic respiratory drive, causing CO2 retention (hypercarbia) and altered mental status.", "Davidson, p. 578"],
+      [18, 1, 18, "A 30-year-old female presented with complaint of shortness of breath, wheezing, and cough. Her FEV1 is <75% and symptoms improved after using a bronchodilator. What is likely the diagnosis?", ["Churg-Strauss syndrome", "Pneumoconiosis", "Asthma", "COPD", "Eczema"], 2, "Compatible clinical history plus significant bronchodilator reversibility (FEV1 increase >=12% and 200 mL) confirms asthma.", "Davidson's, p. 567"],
+      [19, 1, 19, "A young male presents with recurrent episodes of wheezing, chest tightness, SOB, and dry cough. Family history is positive for similar symptoms. Which of the following is a correct statement regarding the treatment of this disease?", ["IV hydrocortisone (200 mg) should be used in all asthmatic patients", "Low concentration of oxygen should be administered in acute attack", "IV fluids should not be used even if the patient is dehydrated", "IV salbutamol is the drug of choice", "Inhaled salbutamol is the drug of choice"], 4, "Inhaled salbutamol is the drug of choice for acute asthma attacks. High-concentration oxygen is given, IV hydrocortisone is for those unable to swallow, and IV fluids are used if dehydrated.", "Davidson's, p. 571"],
+      [20, 1, 20, "A young male presents with episodic SOB, dry cough, and wheezing for 2 years. He also has a history of multiple episodes of seasonal flu in winter every year. Family history is positive for atopy. Which investigation will confirm the diagnosis?", ["Spirometry before and after bronchodilators", "Throat swab culture", "Serum IgE levels", "Skin prick test", "Sputum smear"], 0, "Spirometry before and after bronchodilators confirms reversible airflow obstruction diagnostic of asthma.", "Davidson's, p. 567"],
+      [21, 1, 21, "Regarding the diagnosis of asthma, which of the following criteria is correct?", ["FEV1 >=15% and 200 mL increase after bronchodilator administration", "FEV1 >=15% decrease after bronchodilator administration", "<20% variation on >=3 days in a week for 2 weeks", "FEV1 <=15% decrease after 6 min exercise", "FEV1 >=15% increase after 6 min exercise"], 0, "An FEV1 increase of >=15% (or >=12%) and >=200 mL after bronchodilator administration is a diagnostic criterion for asthma.", "Davidson's"],
+      [22, 1, 22, "Which of the following treatments is mandatory in acute severe asthma?", ["High flow oxygen", "IV theophylline", "IV magnesium", "IV steroids", "IV salbutamol"], 0, "High-flow oxygen is mandatory in acute severe asthma to maintain SaO2 >92% in adults.", "Davidson's, p. 572"],
+      [23, 1, 23, "Asthma is triggered by all of the following medications EXCEPT:", ["Beta-blockers", "NSAIDs", "Aspirin", "OCPs", "Steroids"], 4, "Steroids treat asthma rather than triggering it; beta-blockers, NSAIDs, and aspirin are well-known triggers.", "Davidson's, p. 558-559"],
+      [24, 1, 24, "The most important investigation for the diagnosis of asthma is:", ["Calculate FEV1 before and after giving bronchodilators", "Exhaled breath nitric oxide concentration", "Eosinophil count", "Chest X-ray", "Sputum culture"], 0, "Pulmonary function testing (spirometry calculating FEV1 before and after bronchodilators) is the most accurate diagnostic test for asthma.", "MTB, p. 156"],
+      [25, 1, 25, "A male smoker presents with SOB and cough. O/E there are rhonchi. CXR shows left lower lobe opacity. What is the likely underlying mediator of lung destruction in smokers?", ["Nitric oxide", "Surfactant", "Histamine", "Elastase", "Mast cells"], 3, "Elastase-mediated damage is common in smokers and leads to emphysema, resulting in alveolar wall destruction and reduced lung function.", "Davidson, p. 340"],
+      [26, 1, 26, "Pulmonary function test of a patient shows raised functional residual capacity (FRC) and total lung capacity (TLC). The condition likely to be present is:", ["Interstitial lung disease", "Kyphoscoliosis", "Lung fibrosis", "COPD", "Sarcoidosis"], 3, "Raised FRC and TLC (air trapping and hyperinflation) are characteristic of obstructive lung diseases like COPD; the other options show restrictive patterns.", "FA Step 1"],
+      [27, 1, 27, "A 20-year-old man with a history of cigarette smoking for 4 years presents with breathlessness. On examination hepatomegaly and bilateral vesicular breathing are present. His chest X-ray shows hyperinflated lung fields. What is the most likely diagnosis?", ["Allergic bronchopulmonary aspergillosis", "Primary pulmonary hypertension", "Alpha-1 anti-trypsin deficiency", "Cystic fibrosis", "Cor pulmonale"], 2, "Alpha-1 antitrypsin deficiency is an autosomal recessive disorder causing early-onset emphysema and liver abnormalities (hepatomegaly/cirrhosis) in young patients with minimal smoking history.", "Kaplan's, p. 340"],
+      [28, 1, 28, "A 32-year-old female k/c of COPD was brought to ER with loss of consciousness. She had acute shortness of breath, fever, and productive cough. On examination she has cyanosis. Her blood pH is low, PaO2 55 mmHg, and PaCO2 45 mmHg. What will be your next best step?", ["Admit in ICU and start on mechanical ventilation", "Give her oral antipyretics", "Start on IV antibiotics", "Give IV fluids", "Send sputum culture"], 0, "Admit to ICU and start mechanical ventilation due to decreased level of consciousness, persistent hypoxia, acidemia, and cyanosis.", "Kaplan, p. 342"],
+      [29, 1, 29, "Which of the following drugs used in asthma management can cause hypokalemia?", ["Tolbutamide", "Montelukast", "Propranolol", "Salbutamol", "Ipratropium"], 3, "Salbutamol (a beta-2 agonist) can cause hypokalemia by stimulating Na+/K+-ATPase and driving potassium intracellularly.", "Davidson's, p. 361"],
+      [30, 1, 30, "A 65-year-old smoker develops breathlessness. On examination he is cyanosed with bilateral rhonchi on chest auscultation. The first step in management of this patient will be:", ["Noninvasive ventilation (NIV)", "High concentration of oxygen", "IV aminophylline", "IV furosemide", "Oxygen 24-28%"], 4, "Controlled oxygen at 24%–28% is the initial management for acute exacerbation of COPD to avoid worsening hypercapnia and respiratory acidosis.", "Davidson's, p. 577-578"],
+      [31, 1, 31, "A young girl complains of copious purulent sputum, anorexia, and weight loss. She also had a history of measles infection. On examination she has finger clubbing and bilateral coarse crackles on chest auscultation. What is likely the diagnosis?", ["Pulmonary fibrosis", "Bronchiectasis", "COPD", "Asthma", "Measles"], 1, "Copious purulent sputum, clubbing, bilateral coarse crackles, and prior childhood measles infection are classic for bronchiectasis.", "Davidson's, p. 578"],
+      [32, 1, 32, "A 55-year-old smoker presents with shortness of breath, chronic cough, and wheezing. A chest X-ray shows signs of emphysema. What type of emphysema is most seen in smokers?", ["Centrilobular", "Centriacinar", "Panacinar", "Paraseptal", "Distal acinar"], 1, "Centriacinar emphysema is most strongly associated with smoking; it affects the central portions of the acini predominantly in the upper lobes.", "Davidson, p. 577"],
+      [33, 1, 33, "A 60-year-old heavy smoker presented with progressive cough and sputum production for the last 2 years. PFTs reveal decreased FEV1 and no reversibility with inhaled SABA. CXR reveals hyperinflated lung fields. What is likely the diagnosis?", ["Pulmonary fibrosis", "Bronchiectasis", "Pneumonia", "COPD", "Asthma"], 3, "Progressive productive cough in a heavy smoker with irreversible airflow obstruction and hyperinflated lungs on CXR is diagnostic of COPD.", "Davidson's, p. 574"],
+      [34, 1, 34, "A 58-year-old male with a 40-pack-year smoking history was referred from his GP to the chest clinic with shortness of breath and productive cough for 4 months. PFT shows FEV1:FVC 51% with mild reversibility after a 2-week glucocorticoid trial. What is the most likely diagnosis?", ["Idiopathic pulmonary fibrosis", "Lung cancer", "Sarcoidosis", "COPD", "Asthma"], 3, "Heavy smoking history with persistent obstructive spirometry (FEV1/FVC 51%) and only minimal steroid reversibility indicates COPD.", "Davidson's, p. 574"],
+      [35, 1, 35, "A smoker presents with COPD for a clinical checkup. His PFTs show reduced FEV1 and FVC. What would be the appropriate measure to reduce the decline in PFTs of this patient?", ["Long-term oxygen therapy", "Cessation of smoking", "Inhaled steroids", "Salmeterol", "Antibiotics"], 1, "Smoking cessation is the single most effective intervention to slow the rate of FEV1 decline in COPD.", "Davidson's, p. 578"],
+      [36, 1, 36, "A 58-year-old female presents with copious sputum production and chronic cough. She has a history of recurrent LRTIs. She is afebrile, and the CXR shows bronchial scarring. What is the diagnosis?", ["Pulmonary fibrosis", "Bronchiectasis", "Pulmonary TB", "COPD", "Asthma"], 1, "Chronic cough, copious sputum, recurrent lower respiratory tract infections, and bronchial scarring on CXR are consistent with bronchiectasis.", "Davidson, p. 578"],
+      [37, 1, 37, "What is the most common cause of bronchiectasis worldwide?", ["Suppurative pneumonia", "Kartagener's syndrome", "Cystic fibrosis", "Smoking", "Tuberculosis"], 4, "Tuberculosis is the leading cause of bronchiectasis globally due to structural airway damage from prior infection.", "Davidson's, p. 578"],
+      [38, 1, 38, "A young girl presents with a history of multiple episodes of \"pneumonia\" during childhood. What is the most likely diagnosis?", ["Cystic fibrosis", "Bronchiectasis", "Pulmonary TB", "COPD", "Asthma"], 0, "Recurrent respiratory infections beginning in childhood strongly suggest cystic fibrosis (CF).", "Davidson, p. 578"],
+      [39, 1, 39, "Which of the following is a correct statement regarding management of COPD exacerbations?", ["Antibiotics should be used in all cases of severe acute exacerbation", "High flow oxygen should be administered to relieve hypoxia", "Ipratropium nebulization is of controversial value", "Oral prednisolone should be prescribed in every patient", "Patients should be put on ventilator if not responding to usual treatment, irrespective of lung reserve"], 4, "Patients with COPD exacerbations who fail to respond to standard therapy (controlled O2, SABA, anticholinergics, glucocorticoids) require ventilatory support.", "Davidson's, p. 577-578"],
+      [40, 1, 40, "A 25-year-old patient presents with a history of recurrent chest infections, diarrhea, and malabsorption. On examination there is digital clubbing. CXR reveals bronchiectasis. What is the best way to confirm the diagnosis?", ["Chloride sweat test", "Sputum culture", "HRCT", "Spirometry", "Chest U/S"], 0, "Recurrent chest infections, malabsorption, clubbing, and bronchiectasis point to cystic fibrosis. The sweat chloride test (with genetic testing) is the gold standard for confirming CF.", "Davidson, p. 578"],
+      [41, 1, 41, "Finger clubbing is a feature of all of the following conditions EXCEPT:", ["Bronchiolitis obliterans with fibrosing alveolitis", "Bronchial carcinoma (squamous cell)", "Uncomplicated COPD", "Mesothelioma", "Fibrosing alveolitis"], 2, "Finger clubbing is NOT a feature of uncomplicated COPD; its presence in a COPD patient should prompt investigation for lung cancer, bronchiectasis, or pulmonary fibrosis.", "Davidson's, p. 559, 575"],
+      [42, 1, 42, "Acquired causes of bronchiectasis in adults include:", ["Primary hypogammaglobulinemia", "Kartagener's syndrome", "Cystic fibrosis", "Primary TB", "Pulmonary TB"], 4, "Acquired adult bronchiectasis is most commonly caused by pulmonary tuberculosis, suppurative pneumonia, ABPA, or bronchial tumors.", "Davidson's, p. 578"],
+      [43, 1, 43, "A 65-year-old male with COPD presents with SOB and fatigue. Exam reveals JVD, enlarged liver, and bilateral lower extremity edema. What is the best treatment for this patient?", ["Pulmonary rehabilitation", "Oxygen therapy", "Lung transplant", "Diuretics", "Partial lung resection"], 1, "The best treatment for cor pulmonale secondary to COPD is long-term oxygen therapy to reverse hypoxic pulmonary vasoconstriction and reduce right heart strain.", "Davidson, p. 578"],
+      [44, 1, 44, "When is long-term oxygen therapy (LTOT) indicated in COPD?", ["Patient who desaturates on exercise", "Hyperinflated lung fields", "PaO2 65 mmHg", "PaO2 <8 kPa", "FEV1 >1.5 L"], 0, "LTOT is indicated for patients with PaO2 <55 mmHg, PaO2 55–60 mmHg with pulmonary HTN/cor pulmonale, or those who desaturate on exercise and benefit from O2 (target SaO2 >90%).", "Davidson's, p. 577"],
+      [45, 1, 45, "Regarding long-term oxygen therapy (LTOT) in COPD:", ["Great benefits are seen when it is given for 5 hrs/day", "Prevents progression of pulmonary HTN", "Given when there is rise in PaCO2", "Given when PaO2 >55 mmHg", "It is contraindicated in peripheral edema"], 1, "LTOT (minimum 15 hours/day to maintain SaO2 >90%) improves survival and prevents progression of pulmonary hypertension.", "Davidson's Medicine, p. 577"],
+      [46, 1, 46, "A 55-year-old lady presents with repeated chest infections, persistent cough, and copious purulent sputum production for 4 months. On examination she has finger clubbing. What important investigation will you recommend for diagnosis?", ["Ciliary dysfunction test", "Bronchoalveolar lavage", "Sputum culture", "Chest X-ray", "HRCT chest"], 4, "High-resolution CT (HRCT) of the chest is the most accurate diagnostic test for bronchiectasis.", "MTB USMLE, p. 164"],
+      [47, 1, 47, "Regarding COPD, which of the following is a correct statement?", ["Smoking cessation at late stages of disease may slow down rate of deterioration", "Smoking cessation is of no use once advanced disease has developed", "A trial of steroids in all asymptomatic patients is indicated", "Smoking is the only responsible factor", "Influenza vaccine usually provides lifelong immunity"], 0, "Smoking cessation slows disease progression even at advanced stages and is the only strategy proven to alter the natural history of COPD.", "Davidson's Medicine, p. 576"],
+      [48, 1, 48, "The most common manifestation of cystic fibrosis is:", ["Recurrent bronchopulmonary infection", "Diabetes mellitus", "Vascular disease", "Gallstones", "Malabsorption"], 0, "Recurrent bronchopulmonary infection is the most common manifestation overall (particularly in adults), whereas GI manifestations predominate in early childhood.", "AMBOSS"],
+      [49, 1, 49, "Which of the following is used in the treatment of mild to moderate COPD?", ["Inhaled ipratropium", "Inhaled steroids", "High flow O2", "Oral steroids", "Inhaled SABA"], 4, "Inhaled SABA is key for relieving breathlessness in mild COPD, with long-acting bronchodilators added for moderate-to-severe disease.", "Davidson's Medicine, p. 576"],
+      [50, 1, 50, "Bronchiectasis means abnormal dilatation of the bronchi. The commonest cause of it in developed countries is:", ["Pan-hypogammaglobulinemia", "Bronchial carcinoma", "HIV infection", "Sarcoidosis", "Cystic fibrosis"], 4, "Cystic fibrosis is the leading cause of bronchiectasis in developed countries, accounting for roughly half of all cases.", "MTB USMLE, p. 166"],
+      [51, 1, 51, "A patient known case of COPD presents in ER with acute exacerbation of COPD. He was given ipratropium and salbutamol. What is the next step in management of this case?", ["Pulmonary function test", "Peak expiratory flow", "Arterial blood gases", "Physiotherapy", "Glucocorticoids"], 4, "Systemic glucocorticoids (such as oral prednisolone) should be administered after nebulized salbutamol and ipratropium in acute COPD exacerbations.", "Davidson's Medicine, p. 578"],
+      [52, 1, 52, "The most consistent treatment required in bronchiectasis is:", ["Anti-inflammatory agents", "Antibiotic therapy", "Postural drainage", "Surgery", "Bronchodilators"], 2, "Chest physiotherapy and postural drainage are essential consistent measures to clear accumulated mucus in bronchiectasis.", "MTB USMLE, p. 165"],
+      [53, 1, 53, "A tall young guy who is a known case of COPD now develops emphysematous blebs. How will you reach the diagnosis?", ["Alpha-1 antitrypsin deficiency", "Arterial blood gas analysis", "FEV1/FVC on spirometry", "HRCT chest", "Chest X-ray"], 3, "HRCT chest is far more sensitive than chest X-ray for detecting and characterizing emphysematous bullae/blebs.", "Davidson's Medicine, p. 576"],
+      [54, 1, 54, "Regarding COPD, the most appropriate statement is:", ["Cigarette smoking is the sole factor for development of COPD", "It is defined as dilatation and destruction of lung tissue", "Right heart failure is a common complication", "Shows reversibility to bronchodilators", "Treatment should be lifelong"], 2, "Right heart failure (cor pulmonale) secondary to chronic hypoxia and pulmonary hypertension is a common complication of advanced COPD.", "Davidson's Medicine, p. 575"],
+      [55, 1, 55, "The initial treatment option to relieve airway obstruction in bronchiectasis is:", ["Bronchodilators and steroids", "Mucolytic therapy", "Oxygen therapy", "Antioxidants", "Antihistamines"], 0, "Inhaled bronchodilators and glucocorticoids improve airway patency in bronchiectasis patients with airflow obstruction.", "Davidson's Medicine, p. 579"],
+      [56, 1, 56, "Basal coarse crepitations on inspiration and expiration are heard in:", ["Pulmonary fibrosis", "Pleural effusion", "Bronchiectasis", "ARDS", "Pneumonia"], 2, "Numerous coarse crackles over affected basal areas are characteristic of bronchiectasis due to pooled sputum in dilated bronchi.", "Davidson's Medicine, p. 578"],
+
+      // ==================== CHAPTER 2: Restrictive Lung Diseases (31) ====================
+      [57, 2, 1, "A 24-year-old woman presents with dyspnea on exertion, fever, and rash on her legs. Symptoms started gradually with no pleuritic chest pain, hemoptysis, or sputum. Exam reveals generalized lymphadenopathy and tender erythematous nodules on her legs. CXR shows bilateral hilar lymphadenopathy (BHL) and reticulonodular shadows. Most likely diagnosis is:", ["Infectious mononucleosis", "Pulmonary tuberculosis", "Bronchial carcinoma", "Sarcoidosis", "Lymphoma"], 3, "Sarcoidosis (Lofgren's syndrome), suggested by erythema nodosum and BHL on CXR, can often be diagnosed clinically without biopsy.", "Davidson's, p. 610"],
+      [58, 2, 2, "A 55-year-old male presents with progressive shortness of breath and dry cough. O/E he has finger clubbing and bilateral fine crepitations. CT chest shows bilateral reticular opacities and honeycomb appearance. What is likely the diagnosis?", ["Hypersensitivity pneumonitis", "Usual interstitial pneumonia", "Rheumatoid nodule", "Sarcoidosis", "Bronchiectasis"], 1, "Idiopathic pulmonary fibrosis / usual interstitial pneumonia (UIP) presents with progressive dyspnea, dry cough, clubbing, fine Velcro crackles, and bilateral lower-lobe honeycombing on CT.", "Davidson's, p. 606"],
+      [59, 2, 3, "A man presents with shortness of breath and cough, and he is unable to go for his morning walks due to these symptoms. O/E bilateral lung crackles. What is the most likely diagnosis?", ["Exposure to carbon monoxide", "Exposure to radon", "Exposure to asbestos", "Pulmonary fibrosis", "Alpha-1 antitrypsin deficiency"], 3, "Progressive SOB, cough, decreased exercise tolerance, and bilateral crackles point toward pulmonary fibrosis.", "Davidson, p. 606"],
+      [60, 2, 4, "Pulmonary sarcoidosis is best diagnosed radiologically by:", ["Increased levels of serum ACE", "Elevated serum calcium levels", "Lymphopenia on CBC", "X-ray chest", "HRCT chest"], 4, "HRCT reveals characteristic features of pulmonary sarcoidosis including reticulonodular opacities with perilymphatic distribution around bronchovascular bundles and subpleural areas.", "Davidson's, p. 610"],
+      [61, 2, 5, "A 60-year-old man presents with SOB and a nodular rash on his lower legs. CXR shows bilateral hilar lymphadenopathy. He also complains of polyuria and confusion. Which investigation is best to monitor early response to current management?", ["CT scan", "Biopsy", "Serum UCE", "Serum ACE", "PET scan"], 3, "This patient has sarcoidosis (BHL, erythema nodosum, hypercalcemia). Serum ACE levels are elevated and commonly used to monitor disease activity and response to therapy.", "Davidson, p. 610"],
+      [62, 2, 6, "The most diagnostic investigation for sarcoidosis is:", ["Complete blood picture", "Transbronchial biopsy", "Chest X-ray", "MRI chest", "CT scan chest"], 1, "Definitive diagnosis of sarcoidosis requires tissue biopsy (e.g., transbronchial biopsy) demonstrating non-caseating granulomas.", "Kaplan, p. 348"],
+      [63, 2, 7, "The commonest presentation of sarcoidosis is with:", ["Respiratory symptoms", "Erythema nodosum", "Nephrocalcinosis", "Lupus pernio", "Anterior uveitis"], 0, "Sarcoidosis most commonly presents with respiratory symptoms, involving the lungs in ~90% of cases.", "Davidson's, p. 608"],
+      [64, 2, 8, "A young woman presents with cough and exertional dyspnea. On examination she has erythema nodosum and ocular symptoms. Her CBC reveals lymphopenia. What is likely the diagnosis?", ["Chronic bronchitis", "Sarcoidosis", "Asbestosis", "Asthma", "Ca bronchus"], 1, "Sarcoidosis is a multisystem granulomatous disorder classically presenting with erythema nodosum, ocular involvement, and lymphopenia in young women.", "Davidson's, p. 609"],
+      [65, 2, 9, "A young female suspected of sarcoidosis underwent chest radiographs for staging, which show parenchymal infiltrates without BHL. What is the stage?", ["Stage III", "Stage I", "Stage II", "Stage IV", "Stage V"], 0, "Stage I: BHL only; Stage II: BHL + parenchymal infiltrates; Stage III: parenchymal infiltrates without BHL; Stage IV: pulmonary fibrosis/honeycombing.", "Davidson's, p. 609"],
+      [66, 2, 10, "A 28-year-old nurse practitioner presents with dry cough, low-grade fever, and fatigue. She developed a painful, raised red rash on her shin that resolved on its own. CXR shows BHL, and GeneXpert is positive for TB. What is the most likely diagnosis of the rash?", ["Papulonodular tuberculoid", "Erythema nodosum", "Lupus vulgaris", "Papule", "Gumma"], 1, "Erythema nodosum presents as tender, raised red nodules on the shins and is a well-recognized reactive cutaneous manifestation of tuberculosis (and sarcoidosis).", "PubMed"],
+      [67, 2, 11, "Systemic steroids in sarcoidosis are used for:", ["Ophthalmic involvement", "Pulmonary involvement", "Hepatic involvement", "Nasal involvement", "Splenic involvement"], 1, "Systemic steroids (prednisolone) are indicated in sarcoidosis for progressive pulmonary disease, hypercalcemia, and renal/CNS/cardiac involvement; topical steroids are used for anterior uveitis.", "Davidson's, p. 610"],
+      [68, 2, 12, "A young female presents to OPD with SOB for 2 weeks. O/E bilateral crepitations and Velcro-like rales are heard in the lower lung fields, along with pedal edema. What is the most likely diagnosis?", ["IPF with cor pulmonale", "Acute PE", "Heart failure", "Tuberculosis", "Asthma"], 0, "Progressive SOB with bilateral basal Velcro-like crackles and pedal edema indicates idiopathic pulmonary fibrosis (IPF) complicated by cor pulmonale.", "Davidson, p. 606"],
+      [69, 2, 13, "Least common manifestation of sarcoidosis:", ["Superficial lymphadenopathy", "Erythema nodosum", "Diabetes insipidus", "Lupus pernio", "Ocular symptoms"], 2, "Diabetes insipidus (neuro-sarcoidosis affecting pituitary/hypothalamus) is rare compared with pulmonary, cutaneous, ocular, and nodal manifestations.", "Davidson's, p. 609"],
+      [70, 2, 14, "A 28-year-old female presented with bilateral parotid gland swelling and painful red eyes, plus dry cough, scanty white sputum, and exertional dyspnea. O/E low-grade fever. CXR shows reticulonodular shadows. Diagnosis:", ["Heerfordt-Waldenstrom syndrome", "Interstitial pneumonitis", "Lofgren syndrome", "Mumps", "Tuberculosis"], 0, "Heerfordt-Waldenstrom syndrome (uveoparotid fever) is acute sarcoidosis presenting with fever, parotid enlargement, anterior uveitis, and sometimes facial nerve palsy.", "Kaplan, p. 347"],
+      [71, 2, 15, "Which of the following tests is NOT useful in sarcoidosis?", ["Bronchoalveolar lavage", "Transbronchial biopsy", "Serum interleukins", "Serum ACE levels", "Serum Ca levels"], 2, "Serum interleukin levels are not clinically useful for the diagnosis or routine management of sarcoidosis.", "Davidson's, p. 609"],
+      [72, 2, 16, "An Afro-Caribbean female presents with SOB and dry cough. O/E bilateral basal crackles. Labs show elevated ACE and calcium levels. CXR reveals bilateral hilar lymphadenopathy. Most likely diagnosis?", ["Idiopathic pulmonary fibrosis", "Tuberculosis", "Sarcoidosis", "Asbestosis", "Lymphoma"], 2, "Elevated serum ACE, hypercalcemia, BHL, and dry cough in an Afro-Caribbean woman are classic for sarcoidosis.", "Davidson's, p. 609"],
+      [73, 2, 17, "Which of the following investigations is used to stage sarcoidosis?", ["Complete blood picture", "Serum ACE levels", "Serum Ca levels", "Chest X-ray", "HRCT chest"], 3, "Chest X-ray (Scadding stages I–IV) is the standard investigation used to stage pulmonary sarcoidosis.", "Davidson's, p. 609"],
+      [74, 2, 18, "A 28-year-old female presented with bilateral parotid gland swelling, painful red eyes, dry cough, and exertional dyspnea. CXR shows reticulonodular shadows. What drug would you use to treat this patient?", ["Anti-tuberculous therapy", "Immunosuppressants", "Anti-fungal", "Antibiotics", "Corticosteroids"], 4, "Corticosteroids are indicated in sarcoidosis with significant organ involvement (ocular, parotid, pulmonary); NSAIDs are reserved for mild cases without organ damage.", "Davidson's, p. 610"],
+      [75, 2, 19, "A 55-year-old male working in a coal mining factory presents with SOB and productive cough with black sputum. CXR shows nodules in the upper lobe of the lung. Diagnosis:", ["Complicated CWP", "Simple CWP", "Lung cancer", "Sarcoidosis", "Tuberculosis"], 0, "Complicated Coal Workers' Pneumoconiosis (progressive massive fibrosis) presents with SOB, melanoptysis (black sputum), and large upper-lobe nodules/masses; simple CWP is typically asymptomatic.", "Davidson's, p. 615"],
+      [76, 2, 20, "Interstitial pulmonary fibrosis occurs due to prolonged inhalation of inorganic dust. Which occupational lung disease is highly fibrogenic (associated with maximum fibrosis)?", ["Asbestosis", "Silicosis", "Stenosis", "CWP", "Siderosis"], 1, "Silicosis is highly fibrogenic and typically progressive even after dust exposure ceases.", "Davidson's, p. 615"],
+      [77, 2, 21, "Which of the following is NOT an example of hypersensitivity pneumonitis?", ["Coal worker's lung", "Malt worker's lung", "Bird fancier's lung", "Farmer's lung", "Cheese worker's lung"], 0, "Coal worker's lung is a pneumoconiosis caused by inorganic dust; the others are hypersensitivity pneumonitides caused by inhaled organic antigens.", "Davidson's, p. 616"],
+      [78, 2, 22, "A construction worker presents with dry cough, SOB, and fever. CXR reveals pleural thickening and a moderate pleural effusion. What is the next best investigation to further evaluate this condition?", ["Thoracentesis with pleural biopsy", "Bronchoscopy with biopsy", "HRCT", "CT contrast", "Thoracostomy and pleural biopsy"], 0, "Thoracentesis with pleural biopsy allows diagnostic analysis of both pleural fluid and tissue (to rule out malignancy/mesothelioma or infection).", "Davidson, p. 615"],
+      [79, 2, 23, "A shipyard worker presents with exertional dyspnea. O/E digital clubbing and bilateral late inspiratory crackles over the lower zones. HRCT reveals pleural plaques. What is likely the diagnosis?", ["Coal worker pneumoconiosis", "Sarcoidosis", "Asbestosis", "Silicosis", "Berylliosis"], 2, "Shipyard exposure, exertional dyspnea, clubbing, bilateral basal late-inspiratory crackles, and pleural plaques on HRCT are classic for asbestosis.", "Davidson's, p. 615"],
+      [80, 2, 24, "A 75-year-old man presents with a dry cough and weight loss for the past few months and has been diagnosed with a restrictive lung disease. What investigation confirms the diagnosis?", ["Sputum culture", "HRCT", "PFTs", "Chest X-ray", "Bronchoscopy"], 1, "HRCT is the best investigation to confirm interstitial/restrictive lung disease by clearly identifying parenchymal architecture changes and fibrosis.", "Davidson, p. 535"],
+      [81, 2, 25, "A woman with interstitial lung disease is concerned about potential complications. What is the most common cause of death in patients with interstitial lung disease?", ["Respiratory failure", "Right-sided heart failure", "Pulmonary edema", "Recurrent pneumonia", "Lung carcinoma"], 0, "Progressive respiratory failure due to loss of lung function and impaired gas exchange is the most common cause of death in ILD.", "Davidson, p. 537"],
+      [82, 2, 26, "A man visits your clinic for his annual checkup. Everything is normal except a single round opacity is seen on chest X-ray. What will be your next step?", ["Bronchoscopy and biopsy", "Transthoracic biopsy", "Surgical resection", "Needle biopsy", "Serial CT scans"], 4, "Serial CT scans are more sensitive than CXR for solitary pulmonary nodules and help monitor growth to distinguish benign from malignant lesions.", "Davidson's Medicine, p. 561"],
+      [83, 2, 27, "A 56-year-old factory worker comes with cough and fever. Chest X-ray shows 1–2 mm lesions bilaterally. What is the diagnosis?", ["Idiopathic pulmonary fibrosis", "Hypersensitivity reaction", "Miliary tuberculosis", "Sarcoidosis", "Pneumoconiosis"], 4, "Occupational mineral dust exposure with bilateral 1–2 mm micronodular opacities on CXR indicates pneumoconiosis.", "Davidson's, p. 614"],
+      [84, 2, 28, "Regarding asbestosis, the best option is:", ["Develops commonly <20 years after the start of exposure", "Pulmonary function typically shows obstructive defect", "Diagnosis usually requires lung biopsy", "Pleura is characteristically spared", "It causes diffuse interstitial fibrosis of lung"], 4, "Asbestosis causes diffuse interstitial fibrosis (restrictive defect, typically >20 years after exposure, with pleural plaques/thickening); biopsy is rarely needed.", "Davidson's, p. 618"],
+      [85, 2, 29, "A young female has low-grade fever, dry cough, weight loss, mild anemia, and crepitations in the right upper chest anteriorly. Most likely diagnosis is:", ["Pulmonary TB", "Bronchiectasis", "Ca bronchus", "Sarcoidosis", "Pneumonia"], 0, "Low-grade fever, dry cough, weight loss, anemia, and right upper lobe crackles are classic for pulmonary tuberculosis.", "Davidson's"],
+      [86, 2, 30, "What is the most sensitive test for asbestosis?", ["Bronchoalveolar lavage", "CT angiography", "Chest X-ray", "HRCT chest", "Bronchoscopy"], 3, "High-resolution CT (HRCT) of the chest is the most sensitive imaging test for asbestosis and is superior to chest X-ray.", "Davidson's, p. 607"],
+      [87, 2, 31, "Which of the following antibodies is typically present in Wegener's granulomatosis (granulomatosis with polyangiitis)?", ["Myeloperoxidase", "ANA antibodies", "PR-3 proteinase", "Anti-CCP", "Anti-dsDNA"], 2, "Wegener's granulomatosis (GPA) is classically associated with c-ANCA directed against proteinase-3 (PR-3).", "Davidson's, p. 1041"],
+
+      // ==================== CHAPTER 3: Upper Airway (7) ====================
+      [88, 3, 1, "An obese woman presents with daytime sleepiness, decreased hearing, and a recent history of losing her husband and sons in a car crash, living alone. ABGs show low PaO2 and high PaCO2. What is the most likely diagnosis?", ["Cushing's syndrome", "Sleep apnea", "Depression", "Hypothyroidism", "Morbid obesity"], 1, "Daytime sleepiness, obesity, and hypoventilation ABGs (low PaO2, high PaCO2) strongly suggest obstructive sleep apnea (OSA) / obesity hypoventilation.", "Davidson, p. 623"],
+      [89, 3, 2, "A 17-year-old boy presents with nasal congestion, sneezing, rhinorrhea, and itching of eyes. He is diagnosed with allergic rhinitis. Which treatment option is NOT suitable for this patient?", ["Removal of household pets & pollens", "Use of nasal decongestants", "Use of antihistamines", "Use of antibiotics", "Use of oral steroids"], 4, "Oral steroids are not suitable for uncomplicated rhinitis. Treatment involves allergen avoidance, antihistamines, and nasal decongestants.", "Medscape"],
+      [90, 3, 3, "The most common upper respiratory tract infection is:", ["Acute laryngotracheitis", "Acute pharyngitis", "Acute coryza", "Pertussis", "Bronchitis"], 2, "Acute coryza (the common cold) is the most common upper respiratory tract infection.", "Davidson's, p. 581"],
+      [91, 3, 4, "Best statement regarding coryza:", ["Treated by broad-spectrum antibiotics", "Immunity after infection is life-long", "Produces stridor in children", "Caused by rhinovirus", "Caused by streptococci"], 3, "Acute coryza is usually caused by rhinovirus and is self-limiting.", "Davidson's, p. 581"],
+      [92, 3, 5, "The most common symptom in sleep apnea syndrome is:", ["Daytime sleeping and snoring", "Impaired work performance", "Difficulty in concentration", "Nocturia", "Depression"], 0, "Excessive daytime sleepiness accompanied by loud snoring is the most common presentation of obstructive sleep apnea.", "Davidson's, p. 623"],
+      [93, 3, 6, "A 35-year-old obese woman has a history of nighttime snoring and daytime sleeping. Obstructive sleep apnea is suspected. What test will you advise to make a diagnosis?", ["Arterial blood gas analysis", "Pulmonary function test", "Polysomnography", "CT scan chest", "Echocardiography"], 2, "Overnight polysomnography (sleep study measuring breathing, oxygenation, and sleep stages) is the gold-standard diagnostic test for OSA.", "Davidson's, p. 623"],
+      [94, 3, 7, "A 45-year-old obese male presents with excessive daytime sleepiness, difficulty sleeping at night, and a \"bull neck\". On examination he appears fatigued with a visibly large neck. What is the best initial treatment option?", ["Sleep medications", "Surgery", "CPAP", "Lose weight", "Oxygen therapy"], 2, "CPAP is the first-line initial treatment for obstructive sleep apnea to splint open the upper airway during sleep; weight loss is an important adjunct.", "Davidson, p. 623"],
+
+      // ==================== CHAPTER 4: Pulmonary Infections (69) ====================
+      [95, 4, 1, "A 40-year-old man with AIDS develops fever, shortness of breath, and dry cough. Suspecting Pneumocystis pneumonia, which is the best treatment option?", ["Co-trimoxazole", "Clarithromycin", "Amoxicillin", "Cefixime", "Vancomycin"], 0, "Co-trimoxazole (TMP-SMX) is first-line therapy for Pneumocystis jirovecii pneumonia in both mild and severe cases.", "Kaplan, p. 242"],
+      [96, 4, 2, "A 25-year-old male presents with high-grade fever and productive cough with purulent sputum for 2 days. O/E febrile, tachypneic, dull percussion note, and bronchial breathing. Sputum smear shows gram-positive diplococci in chains. Likely causative agent?", ["N. meningitidis", "Streptococcus", "Mycoplasma", "Chlamydia", "H. influenzae"], 1, "Streptococcus pneumoniae presents with lobar consolidation and gram-positive diplococci on sputum Gram stain.", "Davidson's, p. 582"],
+      [97, 4, 3, "Post-influenza pneumonia is commonly caused by:", ["Strep pneumoniae", "Staph aureus", "Mycoplasma", "E. coli", "Klebsiella"], 1, "Staphylococcus aureus is the classic cause of severe secondary bacterial pneumonia following influenza.", "Davidson's, p. 582"],
+      [98, 4, 4, "Which of the following is an atypical organism causing community-acquired pneumonia (CAP)?", ["Pseudomonas", "Haemophilus", "Legionella", "Moraxella", "Streptococcus"], 2, "Atypical CAP pathogens include Legionella, Mycoplasma, and Chlamydia species.", "Kaplan, p. 239"],
+      [99, 4, 5, "A middle-aged man presents with fever, dry cough, headache, and abdominal pain for 2 days. GPE shows jaundice; chest exam shows dull percussion and bronchial breathing. LFT shows elevated AST (100 IU/dL); CXR shows interstitial infiltrates. Likely cause?", ["Mycoplasma pneumoniae", "Legionella pneumophila", "Strep. pneumoniae", "H. influenzae", "Staph aureus"], 1, "Legionella pneumophila pneumonia classically features extrapulmonary CNS (headache/confusion), GI (abdominal pain/diarrhea), and hepatic (jaundice/elevated transaminases) findings.", "Kaplan, p. 240"],
+      [100, 4, 6, "A 45-year-old alcoholic man presents with fever, cough with foul-smelling sputum, chest pain, night sweats, anorexia, and significant weight loss for 2 weeks. O/E finger clubbing; CXR shows a right-sided lung lesion. Likely diagnosis?", ["Infective endocarditis", "Bronchial asthma", "Pleural effusion", "Pneumonia", "Lung abscess"], 4, "Foul-smelling putrid sputum, subacute constitutional symptoms, clubbing, and aspiration risk (alcoholism) are classic for lung abscess.", "Kaplan, p. 238"],
+      [101, 4, 7, "Which of the following drugs is NOT given in Pseudomonas infection?", ["Fluoroquinolones", "Aminoglycosides", "Ceftazidime", "Carbapenems", "Vancomycin"], 4, "Vancomycin covers gram-positive organisms only and has no activity against gram-negative Pseudomonas aeruginosa.", "FA Step 1"],
+      [102, 4, 8, "A 50-year-old alcoholic patient presents with fever and cough. O/E tachypnea and bilateral crepitations. A sputum sample reveals an organism that grows on an acellular medium with increased cholesterol. Most likely causative organism?", ["Haemophilus influenzae", "Mycoplasma", "Klebsiella", "Streptococcus", "Pneumocystis jirovecii"], 1, "Mycoplasma pneumoniae lacks a cell wall and requires cholesterol-enriched acellular media (Eaton's agar) to grow.", "Davidson, p. 513"],
+      [103, 4, 9, "Which of the following is a complication of pneumonia?", ["Bronchopleural fistula", "Massive hemoptysis", "Lung collapse", "Aspergilloma", "Lung fibrosis"], 2, "Lobar lung collapse (atelectasis), parapneumonic effusion, and empyema are recognized pulmonary complications of pneumonia.", "Davidson's, p. 585"],
+      [104, 4, 10, "A 40-year-old male presents with high-grade fever and productive cough with rust-colored sputum. Chest exam reveals dull percussion and bronchial breathing. What is the drug of choice for this organism?", ["Clarithromycin", "Flucloxacillin", "Vancomycin", "Augmentin", "Rifampicin"], 3, "Beta-lactams such as Augmentin (amoxicillin/clavulanic acid) or amoxicillin are first-line therapy for CAP caused by Streptococcus pneumoniae.", "Davidson's, p. 585"],
+      [105, 4, 11, "Which of the following is an AIDS-defining illness with lung involvement?", ["Pneumocystis jirovecii pneumonia", "Primary pulmonary TB", "Cryptosporidiosis", "Oral candidiasis", "Salmonella infection"], 0, "Pneumocystis jirovecii pneumonia (PCP) is an AIDS-defining opportunistic lung infection typically occurring when CD4 <200 cells/mm3.", "MTB USMLE, p. 178"],
+      [106, 4, 12, "A man presents with dry cough and chest pain after his son was recently treated for meningitis. CXR shows mild pleural effusion and basal crepitations. Which organism is most likely responsible?", ["Coxsackie B", "Influenza", "Adenovirus", "EBV", "Mycoplasma"], 4, "Mycoplasma pneumoniae causes atypical pneumonia with dry cough, pleuritic pain, and small effusions, frequently following household/school-age exposure.", "Medscape"],
+      [107, 4, 13, "A 30-year-old male admitted with short history of high-grade fever with rigors, cough with purulent sputum, and chest pain. The most important initial investigation is:", ["Chest X-ray PA view", "Arterial blood gases", "Sputum for C/S", "Blood for C/S", "Blood CP & ESR"], 0, "Chest X-ray (PA view) is the best initial investigation to confirm pneumonia and identify consolidation or complications.", "MTB USMLE, p. 169"],
+      [108, 4, 14, "A young male presents with sudden-onset high-grade fever and a large amount of purulent, foul-smelling sputum. He recently had nasal surgery under general anesthesia. Likely diagnosis?", ["Parapneumonic effusion", "Carcinoma of bronchus", "Lung abscess", "Empyema", "Hydatid cyst"], 2, "Aspiration of septic upper-airway material during general anesthesia is a classic cause of lung abscess.", "Davidson's, p. 586"],
+      [109, 4, 15, "A young female presents with SOB, chest pain, high-grade fever, and productive cough for a week. O/E febrile, tachypneic, dull percussion, reduced vocal fremitus, and reduced breath sounds in right middle/lower lobes. CBC: TLC 20,000, raised ESR. Pleural aspirate: cloudy, pH 7.1, LDH 1000, glucose 30 mg/dL, neutrophil-predominant, Gram stain positive. Likely diagnosis?", ["Community-acquired pneumonia", "Parapneumonic effusion", "Lung fibrosis", "Lung cancer", "Pneumothorax"], 1, "Pleural fluid showing low pH (<7.2), low glucose, high LDH, neutrophils, and positive Gram stain following pneumonia indicates a complicated parapneumonic effusion/empyema.", "Davidson's, p. 562-563"],
+      [110, 4, 16, "A young male pneumonia patient presents with recurrent fever and copious productive cough despite antibiotic therapy. He has pleuritic chest pain, and CXR shows a D-shaped shadow against the chest wall. Likely diagnosis?", ["Parapneumonic effusion", "Pneumothorax", "Lobar collapse", "Empyema", "Lung abscess"], 3, "Recurrent fever despite antibiotics, severe pleuritic chest pain, and a loculated D-shaped opacity against the chest wall are classic for empyema.", "Davidson's, p. 564"],
+      [111, 4, 17, "A 68-year-old male presents with acute pneumonia. He is disoriented, RR 24/min, BP 100/75 mmHg, and urea 8 mmol/L. What is his CURB-65 score?", ["1", "2", "5", "3", "4"], 3, "CURB-65 = 3: Confusion (+1), Urea >7 mmol/L (+1), Age >=65 (+1). (RR <30 and BP not <90/60).", "Davidson's, p. 583"],
+      [112, 4, 18, "A 69-year-old female presents with pneumonia, RR 38/min, BP 115/80 mmHg, BUN 40 mg/dL, and GCS 13/15. Based on her CURB-65 score, what is the most appropriate course of action?", ["Admit to ICU and give IV antibiotics", "Admit to HDU and give IV antibiotics", "Admit to ward and give IV antibiotics", "Send home and give IV antibiotics", "Send home and give oral antibiotics"], 0, "CURB-65 score is 4 (Confusion, Urea/BUN elevated, RR >=30, Age >=65), indicating severe pneumonia requiring ICU admission and IV antibiotics.", "Davidson, p. 583"],
+      [113, 4, 19, "A patient presents with an acute respiratory infection. Which investigation is LEAST commonly used in the routine workup?", ["Sputum culture", "Bronchoscopy", "Blood culture", "Throat swab", "Chest X-ray"], 1, "Bronchoscopy is invasive and reserved for complicated, non-resolving, or immunocompromised cases rather than routine acute respiratory infection workup.", "Davidson, p. 583"],
+      [114, 4, 20, "A 69-year-old male presents with high-grade fever and productive cough. BP 150/90 mmHg, RR 38/min, GCS 12/15, BUN 40, Cr 4. What is the appropriate management?", ["Outpatient and oral antibiotics", "Outpatient and IV antibiotics", "Inpatient and IV antibiotics", "ICU and IV antibiotics", "HDU and IV antibiotics"], 3, "With CURB-65 >=3 (here 4), the patient has severe pneumonia and should be admitted to the ICU for IV antibiotics.", "Davidson's, p. 583"],
+      [115, 4, 21, "A patient presents to your clinic with high-grade fever, and after history and physical exam you suspect pneumonia. What is your next step in management?", ["Bronchoalveolar lavage", "Sputum culture", "Blood culture", "Chest X-ray", "ABG analysis"], 3, "Chest X-ray is the best initial investigation to confirm suspected pneumonia.", "MTB USMLE, p. 169"],
+      [116, 4, 22, "A young female presents with high-grade fever, cough, malaise, and myalgia. O/E hepatosplenomegaly. CBC: Hb 9 g/dL, reticulocytes >3%; LFTs show raised ALT. Likely causative agent?", ["S. pneumoniae", "Mycoplasma", "H. influenzae", "Legionella", "Chlamydia"], 1, "Pneumonia with cold-agglutinin autoimmune hemolytic anemia (anemia + reticulocytosis) is a classic extrapulmonary complication of Mycoplasma pneumoniae.", "Davidson's, p. 584"],
+      [117, 4, 23, "A 55-year-old male presents with fever and cough. Labs show deranged LFTs, elevated LDH, and unconjugated bilirubin. What is the most appropriate next investigation to confirm the cause?", ["Urinary Legionella antigen", "Atypical pneumonia serology", "Chest CT scan", "Sputum culture", "Blood cultures"], 0, "Pneumonia with systemic hepatic/hemolytic abnormalities suggests Legionella; urinary Legionella antigen is rapid, non-invasive, and highly specific.", "Davidson, p. 515"],
+      [118, 4, 24, "In community-acquired pneumonia (CAP), the commonest involved organism across most age groups is:", ["Legionella pneumophila", "Haemophilus influenzae", "Moraxella catarrhalis", "Staph aureus", "Strep pneumoniae"], 4, "Streptococcus pneumoniae is the most common bacterial cause of CAP across all adult age groups.", "Kaplan, p. 238"],
+      [119, 4, 25, "A patient comes to ER with high-grade fever, rigors, foul-smelling green sputum for 2 days, and pleuritic chest pain. Likely diagnosis?", ["Lung abscess", "Tuberculosis", "Ca bronchus", "Empyema", "Pneumonia"], 4, "Acute 2-day onset of high-grade fever, rigors, purulent sputum, and pleuritic chest pain is classic for acute bacterial pneumonia.", "Davidson's, p. 582"],
+      [120, 4, 26, "A 55-year-old male smoker presents with low-grade fever, weight loss, and night sweats for 7 months. For presumptive diagnosis of this case, the earliest possible rapid test is:", ["Sputum AFB culture", "Sputum culture", "TB GeneXpert", "Chest X-ray", "Blood culture"], 2, "TB GeneXpert (CBNAAT) provides rapid molecular diagnosis of TB and rifampicin resistance in under 2 hours.", "Kumar & Clark's, p. 969"],
+      [121, 4, 27, "Dull percussion note on chest examination without deviation of the trachea is a feature of:", ["Pulmonary collapse", "Lung consolidation", "Lung fibrosis", "Hemothorax", "Pleural effusion"], 1, "Lung consolidation produces a dull percussion note with a central (non-deviated) trachea, unlike collapse/fibrosis (ipsilateral shift) or large effusion/hemothorax (contralateral shift).", "Davidson's, p. 547"],
+      [122, 4, 28, "A 45-year-old male IV drug abuser presents with high-grade fever, chills, and cough for 3 days. No clubbing. CXR reveals multiple cavities in upper lobes. Diagnosis:", ["Cavitating pneumonia", "Tuberculosis", "Aspergillosis", "Ca bronchus", "Pneumothorax"], 0, "Acute 3-day onset of high-grade fever with multiple lung cavities in an IV drug user suggests cavitating pneumonia (e.g., S. aureus septic emboli or Nocardia).", "Davidson's, p. 587"],
+      [123, 4, 29, "A 60-year-old man is diagnosed with AFB-positive pulmonary TB (previously treated 30 years ago for 9 months). What is the intensive phase treatment regimen?", ["Isoniazid, Rifampicin, Ethambutol, Streptomycin initially for 2 months", "Isoniazid, Rifampicin, PZA, Streptomycin for full 3 months", "Isoniazid, Rifampicin, Ethambutol, PZA for 5 months", "Isoniazid, Rifampicin, PZA for 4 months", "Rifampicin, PZA, Ethambutol, Streptomycin for 2 months"], 0, "Standard intensive phase consists of 4-drug therapy (RIPE/first-line intensive phase) for 2 months followed by a continuation phase.", "WHO guidelines"],
+      [124, 4, 30, "A 67-year-old male with long-standing alcoholism presents with paresthesia in hands and feet after 4 months on anti-TB drugs. Likely cause?", ["Pyridoxine deficiency", "Thiamine deficiency", "Cobalamin deficiency", "Nicotinic deficiency", "Riboflavin deficiency"], 0, "Isoniazid causes pyridoxine (vitamin B6) deficiency leading to peripheral neuropathy, especially in alcoholics and malnourished patients.", "Davidson's, p. 593"],
+      [125, 4, 31, "A 35-year-old male with HIV and AFB-positive pulmonary TB shows no response after 4 months of ATT. Suspecting MDR-TB, what is the defining resistance pattern?", ["Resistance to Isoniazid & Rifampicin", "Resistance to any 2 first-line drugs", "Resistance to all first-line drugs", "Resistance to Isoniazid", "Resistance to Rifampicin"], 0, "Multidrug-resistant TB (MDR-TB) is defined as resistance to at least both isoniazid and rifampicin.", "Davidson's Medicine, p. 595"],
+      [126, 4, 32, "A 20-year-old alcoholic male on TB treatment presents with paresthesia of hands and feet. What should be prescribed for his symptoms?", ["Add second-line drugs", "Stop streptomycin", "Readjust the dose", "Give pyridoxine", "Stop ATT regimen"], 3, "Pyridoxine (vitamin B6) is prescribed to prevent and treat isoniazid-induced peripheral neuropathy, particularly in alcoholic, malnourished, or pregnant patients.", "Davidson's, p. 593"],
+      [127, 4, 33, "A 30-year-old female presents with low-grade fever and cough for 20 days. Exam shows cervical lymphadenopathy and CXR shows upper lobe opacity. Most likely diagnosis?", ["Infectious mononucleosis", "Hodgkin's lymphoma", "Miliary TB", "Cryptic TB", "Pulmonary TB"], 4, "Low-grade fever, subacute cough, cervical lymphadenopathy, and upper lobe opacification are classic for pulmonary TB.", "Davidson's, p. 588"],
+      [128, 4, 34, "Corticosteroids in tuberculosis are currently recommended when there is:", ["Pericardial and meningeal disease", "Extensive pulmonary disease", "Pleural effusion", "Ascites", "Renal disease"], 0, "Adjunctive glucocorticoids are recommended in TB pericarditis, TB meningitis, and endobronchial TB in children to reduce inflammation and complications.", "Davidson's, p. 593"],
+      [129, 4, 35, "An important means to overcome the increasing prevalence of tuberculosis in developing nations is:", ["Directly observed therapy", "Education via seminars", "Fixed drug combination", "Education via media", "Sanatorium facilities"], 0, "Directly Observed Therapy (DOT) ensures adherence, improves cure rates, and prevents drug resistance in developing countries.", "Davidson's, p. 594"],
+      [130, 4, 36, "In post-primary tuberculosis:", ["Spontaneous pneumothorax is a common presentation", "Pleural effusion is transudate in nature", "Weight loss is uncommon", "Chronic cough is a rare presentation", "CXR shows ill-defined opacities in one or both upper lobes"], 4, "Post-primary (reactivation) TB typically causes fever, night sweats, weight loss, chronic cough, and ill-defined upper lobe opacities/cavitation on CXR.", "Davidson's, p. 589"],
+      [131, 4, 37, "An important clinical sign confirming the diagnosis of miliary tuberculosis is:", ["Positive signs of meningeal irritation", "Presence of choroid tubercle", "Hepatosplenomegaly", "Severe anemia", "Crackles on chest auscultation"], 1, "Choroidal tubercles on fundoscopy are a specific diagnostic clinical sign of miliary tuberculosis.", "Davidson's, p. 589"],
+      [132, 4, 38, "A 60-year-old male smoker (30 years) presents with cough, intermittent hemoptysis for 6 months, low-grade fever, and right-sided neck swellings. Most likely diagnosis?", ["Infectious mononucleosis", "Secondary tuberculosis", "Ca of bronchus", "COPD", "Sarcoidosis"], 1, "Chronic cough, hemoptysis, low-grade fever, and cervical lymphadenopathy are strongly suggestive of secondary (post-primary) tuberculosis.", "Davidson's, p. 590"],
+      [133, 4, 39, "In a patient with symptoms and signs of pulmonary TB, what is the standard rapid confirmatory test?", ["Granuloma on biopsy", "Sputum AFB", "X-ray chest", "Mantoux test", "Bronchoscopy"], 1, "A positive sputum AFB smear provides rapid presumptive confirmation of active pulmonary TB.", "Davidson's, p. 591"],
+      [134, 4, 40, "A common manifestation of tuberculosis in HIV-positive patients is:", ["Abdominal tuberculosis", "Miliary tuberculosis", "Hilar adenopathy", "Pleural effusion", "Pericardial effusion"], 1, "HIV-positive patients frequently develop disseminated/miliary TB due to impaired cell-mediated immunity.", "Davidson's, p. 318"],
+      [135, 4, 41, "Unilateral hilar lymphadenopathy along with bilateral nodular opacities of 1–3 mm in size on chest X-ray suggests:", ["Miliary tuberculosis", "Fibrosing alveolitis", "Bronchogenic Ca", "Sarcoidosis", "Pneumoconiosis"], 0, "Classic CXR appearance of miliary TB is diffuse fine 1–2 mm millet-seed nodules throughout both lung fields.", "Davidson's, p. 589"],
+      [136, 4, 42, "Latent TB can be identified by:", ["Tuberculin skin test", "Sputum culture", "Chest X-ray", "Blood culture", "Symptomatic evaluation"], 0, "Latent TB is diagnosed using the tuberculin skin test (Mantoux/PPD) or interferon-gamma release assay (IGRA).", "Davidson's, p. 594"],
+      [137, 4, 43, "A 19-year-old boy applying for a USA visa tested positive on PPD skin test (asymptomatic). What is the next best recommended step?", ["INH plus rifampin for 6 months", "Ethambutol for 6 months", "Isoniazid for 3 months", "Isoniazid for 6 months", "Pyrazinamide for 6 months"], 3, "Latent TB is treated with 6 months of isoniazid (with pyridoxine) OR 3 months of isoniazid plus rifampicin.", "Davidson's, p. 594"],
+      [138, 4, 44, "Clinical features indistinguishable from pulmonary TB may be seen in:", ["Allergic bronchopulmonary aspergillosis", "Chronic pulmonary histoplasmosis", "Invasive candidiasis", "Blastomycosis", "Cryptococcus neoformans"], 1, "Chronic pulmonary histoplasmosis mimics TB closely with fever, cough, dyspnea, weight loss, night sweats, and upper-lobe cavities.", "Davidson's, p. 303, 590"],
+      [139, 4, 45, "A 20-year-old female on ATT for 20 days presents with green color blindness and decreased visual acuity; fundoscopy is normal. Which drug should be discontinued?", ["Pyrazinamide", "Streptomycin", "Rifampicin", "Isoniazid", "Ethambutol"], 4, "Ethambutol causes dose-dependent retrobulbar optic neuritis presenting with reduced visual acuity and red-green color blindness.", "Davidson's, p. 593"],
+      [140, 4, 46, "A 40-year-old male on ATT develops pain in multiple joints and photosensitivity. Which drug is most likely responsible?", ["Pyrazinamide", "Streptomycin", "Ethambutol", "Isoniazid", "Rifampicin"], 0, "Pyrazinamide causes hyperuricemia/gout (arthralgia), photosensitivity rash, GI upset, and hepatotoxicity.", "Davidson's, p. 593"],
+      [141, 4, 47, "A 35-year-old female complains of fever, hemoptysis for 2 weeks, and weight loss. CXR shows pleural effusion; pleural fluid protein is 48 g/L and lymphocyte-predominant. Most likely diagnosis?", ["Obstruction of thoracic duct", "Pulmonary infarction", "Cardiac failure", "Lung cancer", "Tuberculosis"], 4, "A lymphocytic exudative pleural effusion (protein >30 g/L) with fever, hemoptysis, and weight loss strongly indicates tuberculous pleurisy.", "Kaplan, p. 330"],
+      [142, 4, 48, "A 60-year-old male presents with 3-day history of CAP (high-grade fever, green sputum). Vitally stable: RR 15, BP 100/70, T 37.5°C. What is the appropriate treatment?", ["IV clarithromycin with carbapenem", "IV piperacillin/tazobactam", "IV clarithromycin", "Oral amoxicillin", "Oral erythromycin"], 3, "In low-severity, vitally stable outpatient CAP (CURB-65 = 0), oral amoxicillin for 5 days is first-line therapy.", "Davidson's Medicine, p. 585"],
+      [143, 4, 49, "Which investigation is best for the definitive diagnosis of TB?", ["Tuberculin skin test", "Sputum culture", "Bronchoscopy", "X-ray chest", "Sputum smear"], 1, "Sputum culture is the gold standard for definitive diagnosis of TB and allows drug-susceptibility testing.", "Davidson's, p. 592"],
+      [144, 4, 50, "Which of the following is NOT associated with pulmonary tuberculosis?", ["Allergic bronchopulmonary aspergillosis", "Enteritis (intestinal TB)", "Massive hemoptysis", "Amyloidosis", "Aspergilloma"], 0, "ABPA is associated with asthma and cystic fibrosis, not pulmonary TB (whereas aspergilloma can colonize old TB cavities).", "Davidson's, p. 590"],
+      [145, 4, 51, "A patient diagnosed with pulmonary TB starts quadruple therapy. When can the patient generally be considered non-infectious?", ["2 weeks", "3 weeks", "4 weeks", "6 weeks", "8 weeks"], 0, "Patients with pulmonary TB are generally considered non-infectious after 2 weeks of effective anti-TB therapy with clinical improvement.", "Davidson, p. 522"],
+      [146, 4, 52, "A 30-year-old male presents with low-grade fever, weight loss for 3 months, RLQ abdominal pain, alternating constipation/diarrhea, ascites, and pedal edema. Best treatment option?", ["RIPE for 4 months followed by RI for 2 months", "Standard ATT plus steroids for 9 months", "RIPE for 2 months followed by RI for 4 months", "RIPE for 12 months", "Isoniazid for 6 months"], 2, "Standard 6-month ATT (RIPE for 2 months followed by RI for 4 months) treats new-onset pulmonary and most extrapulmonary (including abdominal) TB.", "Davidson's, p. 593"],
+      [147, 4, 53, "A 40-year-old male on ATT develops tingling of hands/feet and 2 episodes of seizures without vitamin supplementation. Which drug is responsible?", ["Streptomycin", "Pyrazinamide", "Isoniazid", "Rifampicin", "Ethambutol"], 2, "Isoniazid depletes pyridoxine (B6), causing peripheral neuropathy, seizures, psychosis, hepatitis, and drug-induced lupus.", "Davidson's, p. 593"],
+      [148, 4, 54, "A patient on ATT develops thrombocytopenia. Which drug is the likely cause?", ["Pyrazinamide", "Streptomycin", "Ethambutol", "Isoniazid", "Rifampicin"], 4, "Rifampicin can cause immune-mediated thrombocytopenia via drug-dependent antibodies, especially with intermittent dosing or re-exposure.", "Davidson, p. 523"],
+      [149, 4, 55, "A 45-year-old male with untreated TB has sputum culture showing XDR-TB. What drugs are typically involved in XDR-TB resistance?", ["Amikacin, streptomycin, ciprofloxacin, pyrazinamide", "Isoniazid, rifampicin, quinolone, amikacin", "Isoniazid, rifampicin, ethambutol, pyrazinamide", "Rifampicin, quinolone, ethambutol, streptomycin", "Rifampicin, isoniazid, clindamycin, amikacin"], 1, "XDR-TB is defined by resistance to isoniazid, rifampicin, a fluoroquinolone, and at least one second-line injectable drug (such as amikacin).", "Davidson, p. 524"],
+      [150, 4, 56, "A 60-year-old female with prior treated pulmonary TB presents with low-grade fever, productive cough, and hemoptysis. Best investigation for her current presentation?", ["Sputum culture and smear", "Pleural fluid aspiration", "X-ray chest", "CT chest", "Blood culture"], 0, "Sputum smear and culture are the best diagnostic tests to confirm relapse/reinfection of TB and check drug susceptibility.", "Davidson's, p. 593"],
+      [151, 4, 57, "A 45-year-old male with months of productive cough and low-grade fever now develops photophobia, lassitude, and behavioral changes. What is the most likely complication?", ["Cryptococcal meningitis", "Tuberculous meningitis", "Tuberculoma", "Miliary TB", "Pott's disease"], 1, "Tuberculous meningitis presents subacutely with low-grade fever, headache, photophobia, lassitude, confusion, and behavioral changes.", "Davidson's, p. 1121"],
+      [152, 4, 58, "All of the following are true about allergic bronchopulmonary aspergillosis (ABPA) EXCEPT:", ["Positive skin test to an extract of Aspergillus fumigatus", "Majority of cases have asthma", "Proximal bronchiectasis", "High serum IgE levels", "Low blood eosinophil count"], 4, "ABPA is associated with peripheral blood eosinophilia (high eosinophils), NOT low eosinophil count.", "Davidson's, p. 596"],
+      [153, 4, 59, "Which of the following lesions on CXR denotes active tuberculosis?", ["Pleural effusion", "Consolidation", "Collapse", "Fibrosis", "Cavitation"], 4, "Cavitation or a miliary pattern on chest X-ray favors active pulmonary tuberculosis.", "Davidson's, p. 589"],
+      [154, 4, 60, "According to Davidson's traditional table, which of the following is listed as NOT increasing TB risk?", ["Vitamin D deficiency", "Type 2 diabetes", "Silicosis", "Malnutrition", "Malignancy"], 1, "Type 2 diabetes is keyed as the exception here (note: Davidson's highlights type 1 DM/poorly controlled DM, silicosis, malnutrition, malignancy, and vitamin D deficiency).", "Davidson's, p. 589"],
+      [155, 4, 61, "Best treatment of invasive aspergillosis among the listed options:", ["Parenteral amphotericin", "Oral amphotericin", "Steroids", "Rifampicin", "Itraconazole"], 0, "Voriconazole is first-line; among the listed options, parenteral (liposomal) amphotericin B is the appropriate treatment for invasive aspergillosis.", "Davidson's, p. 598"],
+      [156, 4, 62, "A 69-year-old male on immunosuppressive therapy presents with fever, hemoptysis, and pleural friction rub. Bronchoscopy reveals tracheobronchial ulcerations; HRCT shows 1.5 cm macronodules. Most likely diagnosis?", ["Allergic bronchopulmonary aspergillosis", "Chronic pulmonary aspergillosis", "Invasive pulmonary aspergillosis", "Tuberculosis", "Aspergilloma"], 2, "Immunosuppression, hemoptysis, pleural rub, tracheobronchial ulcerations, and HRCT macronodules are classic for invasive pulmonary aspergillosis.", "Davidson's, p. 598"],
+      [157, 4, 63, "Which of the following is a diagnostic test for allergic bronchopulmonary aspergillosis (ABPA)?", ["Eosinophilia and mycelium in sputum", "Antigen sensitivity (protein) test", "Complete blood picture", "Skin patch test", "Serum IgE titer"], 0, "Peripheral/sputum eosinophilia and Aspergillus mycelium in sputum (along with elevated IgE and Aspergillus IgG/IgE) support ABPA diagnosis.", "Davidson's, p. 596"],
+      [158, 4, 64, "Regarding pulmonary histoplasmosis:", ["Histoplasmosis is a droplet infection seen in patients with preexisting emphysematous lungs", "Complement fixation antibodies are detected after 12 weeks of onset of an acute primary infection", "Treatment is amphotericin B, which is indicated in all patients", "Classical presentation is bilateral pleural effusion", "Blood culture & sensitivity is a diagnostic test"], 4, "Blood/bone marrow culture & sensitivity (along with antigen detection) is used to diagnose disseminated/pulmonary histoplasmosis.", "Davidson's, p. 304"],
+      [159, 4, 65, "A characteristic feature of allergic bronchopulmonary aspergillosis (ABPA) is:", ["Episodes of eosinophilic pneumonia during summer", "Peripheral blood eosinophilia <0.5 × 10^9/L", "Seen in stable asthmatics", "Proximal bronchiectasis", "History of cigarette smoking"], 3, "Central/proximal bronchiectasis is a hallmark radiological feature of ABPA.", "Davidson's Medicine, p. 596"],
+      [160, 4, 66, "COVID-19 led to thousands of deaths in 2020–2021. Which fungal organism was most notably superimposed on severe COVID-19?", ["Pneumocystis jirovecii", "Histoplasmosis", "Candida", "Aspergillosis", "Tuberculosis"], 3, "COVID-19-associated pulmonary aspergillosis (CAPA) was a major superimposed fungal infection in critically ill/immunocompromised patients.", "PubMed"],
+      [161, 4, 67, "What is the most common extrapulmonary manifestation of tuberculosis?", ["Genitourinary system", "Lymph nodes", "Bones and joints", "Skin", "Meninges"], 1, "Tuberculous lymphadenitis (especially cervical lymphadenopathy) is the most common extrapulmonary manifestation of TB.", "Davidson, p. 520"],
+      [162, 4, 68, "A 30-year-old male presents with recurrent chest infections, persistent diarrhea, and infertility. CXR reveals bronchiectasis. Which organism is associated with a poor prognosis in this patient?", ["Streptococcus pneumoniae", "Staphylococcus aureus", "Burkholderia cepacia", "Aspergillus", "Mycobacterium"], 2, "Burkholderia cepacia complex causes rapid pulmonary decline and multidrug-resistant infection in cystic fibrosis patients, carrying a poor prognosis.", "PubMed"],
+      [163, 4, 69, "A diabetic elderly patient presents with cough and copious sputum; exam/CXR suggest bronchiectasis. Which group of organisms is associated with the highest mortality in this condition?", ["Gram-negative bacteria", "Gram-positive bacteria", "Atypical bacteria", "Fungal", "Mycobacterium"], 0, "Gram-negative organisms, particularly Pseudomonas aeruginosa, are associated with the highest morbidity and mortality in elderly/diabetic bronchiectasis patients.", "PubMed"],
+
+      // ==================== CHAPTER 5: Critical Pulmonary Care (47) ====================
+      [164, 5, 1, "A 35-year-old female with recent pneumonia presents with fever, cough, and SOB. CXR reveals a homogeneous opacity on the right side. Likely diagnosis?", ["Pleural effusion", "Pneumothorax", "Pancreatitis", "Lung cancer", "Aspergilloma"], 0, "A homogeneous opacity obliterating the costophrenic angle following pneumonia suggests parapneumonic pleural effusion.", "Davidson's, p. 563"],
+      [165, 5, 2, "Pleural fluid is classified as an exudate if pleural aspirate shows:", ["Pleural fluid LDH <2/3 of upper limit of normal serum LDH", "Pleural fluid protein : serum protein <0.5", "Pleural fluid protein >3.5 g/dL", "Pleural fluid pH >7.8", "Pleural fluid LDH : serum LDH <0.6"], 2, "By Light's criteria, an exudate has pleural protein >3.0–3.5 g/dL, protein ratio >0.5, LDH ratio >0.6, or LDH >2/3 upper limit of normal serum LDH.", "Davidson's, p. 564"],
+      [166, 5, 3, "A 47-year-old male with a 17-year history of rheumatoid arthritis presents with cough and fever. Labs: TLC 50,000, pleural glucose 50, LDH 600, pleural collection on imaging. Likely cause of pleural effusion?", ["Parapneumonic effusion", "RA with pleural effusion", "Transudative effusion", "Empyema", "Tuberculosis"], 1, "Long-standing rheumatoid arthritis is associated with exudative pleural effusions characterized by very low glucose and high LDH.", "Davidson, p. 497"],
+      [167, 5, 4, "Which of the following does NOT typically cause bilateral pleural effusion?", ["Pulmonary infarction", "Meigs' syndrome", "Hypoproteinemia", "Cardiac failure", "Hypothyroidism"], 1, "Meigs' syndrome (benign ovarian fibroma, ascites, pleural effusion) classically causes a right-sided unilateral effusion, not bilateral effusions.", "Davidson's, p. 563"],
+      [168, 5, 5, "Pleural fluid aspiration reveals elevated LDH ratio and LDH 500 IU/L with 800 mL fluid on CXR. What is likely the underlying cause?", ["Congestive heart failure", "Acute pancreatitis", "Hypothyroidism", "Tuberculosis", "Liver cirrhosis"], 3, "High LDH indicates an exudative effusion; tuberculosis, pneumonia, and malignancy are major causes (whereas CHF, cirrhosis, and hypothyroidism cause transudates).", "Kaplan, p. 329"],
+      [169, 5, 6, "The best test to diagnose the etiology of pleural effusion is:", ["Pleural fluid smear AFB & culture", "Positive tuberculin test", "Pleural fluid D/R", "Pleural biopsy", "Pleural fluid C/S"], 2, "Diagnostic thoracentesis with pleural fluid analysis (D/R: protein, LDH, cell count, pH, glucose, cytology) is the primary step to establish etiology.", "AMBOSS"],
+      [170, 5, 7, "Which statement is correct about non-tuberculous empyema?", ["Surgery is required if lung does not expand", "Antibiotics are not always required", "Is mostly due to Mycoplasma", "Thoracotomy is essential", "Steroids are 1st-line drugs"], 0, "Surgical decortication is required if a thick pleural peel prevents lung re-expansion despite drainage and antibiotics.", "Davidson's, p. 565"],
+      [171, 5, 8, "A patient presents with pleural effusion. The aspirate reveals white, cloudy fluid with elevated cholesterol (>200 mg/dL) and low triglycerides (<110 mg/dL). Most likely diagnosis?", ["Chyliform effusion", "Chylous effusion", "Exudative effusion", "Transudative effusion", "Hemorrhagic effusion"], 0, "Chyliform (pseudochylous) effusion has high cholesterol and low triglycerides, seen in chronic effusions (TB, RA), unlike true chylothorax (high triglycerides/chylomicrons).", "StatPearls NBK459206"],
+      [172, 5, 9, "The most important radiological difference between pleural effusion and consolidation is:", ["Effusion always localized to dependent parts", "Loss of costophrenic angles", "Air bronchogram", "Percussion notes", "Chest movements"], 2, "An air bronchogram (air-filled bronchi outlined by fluid-filled alveoli) is a characteristic radiological sign of consolidation, not pleural effusion.", "Radiology Masterclass"],
+      [173, 5, 10, "A patient presents with acute right hypochondrial pain and reduced chest movements on the right lower side. Which investigation is recommended to detect free subdiaphragmatic air?", ["Abdominal ultrasound", "CT contrast abdomen", "Chest X-ray PA view", "CT scan chest", "Erect chest X-ray"], 4, "An erect chest X-ray is the ideal initial test to detect as little as 10–20 mL of free air under the diaphragm (pneumoperitoneum).", "Bailey & Love's, p. 210"],
+      [174, 5, 11, "A patient presents with dyspnea and pleuritic chest pain for 2 days. O/E tachycardia, absent breath sounds, and stony dullness to percussion on the right side. Likely diagnosis?", ["Pulmonary embolism", "Pulmonary collapse", "Pleural effusion", "Pneumonia", "Pericarditis"], 2, "Absent breath sounds and stony dullness to percussion are classic physical findings of pleural effusion.", "Davidson's, p. 547"],
+      [175, 5, 12, "A male patient with septicemia develops acute breathlessness; CXR shows bilateral infiltrates. Most likely cause is:", ["Pleural effusion", "Miliary TB", "Sarcoidosis", "SARS", "ARDS"], 4, "Sepsis is the leading cause of ARDS, which presents with acute hypoxemic respiratory failure and bilateral pulmonary infiltrates.", "MTB USMLE, p. 196"],
+      [176, 5, 13, "For bronchopleural fistula, which investigation is best to locate the site and size of the fistula?", ["Inspiratory chest partograph", "Mediastinoscopy", "Bronchography", "CT scan chest", "Bronchoscopy"], 3, "CT scan of the chest is the imaging modality of choice for localizing and characterizing a bronchopleural fistula.", "Radiopaedia"],
+      [177, 5, 14, "A 28-year-old male presents to ER with sudden sharp chest pain and SOB after lifting heavy weights. O/E tachypnea and decreased breath sounds on the left. Initial investigation to confirm pneumothorax?", ["Chest X-ray", "CT scan", "Ultrasound", "MRI", "Arterial blood gas"], 0, "Chest X-ray is the initial investigation of choice to confirm pneumothorax and estimate the degree of lung collapse.", "Davidson, p. 626"],
+      [178, 5, 15, "Regarding pleural effusion of heart failure:", ["Usually unilateral effusions", "Predominant serosal cells", "Amber colored", "Exudative", "Responds to diuretics"], 4, "Heart failure causes bilateral transudative pleural effusions that typically respond well to diuretic therapy.", "Davidson's, p. 563"],
+      [179, 5, 16, "What are the classic ECG changes of pulmonary embolism?", ["Deep S wave in lead I, Q wave in lead III, and inverted T wave in lead III", "Deep S wave in lead II, Q wave in lead II, and inverted T wave in lead III", "Inverted T wave in lead I, deep S wave in lead II, Q wave in lead II", "Q wave in lead I, deep S wave in lead II, and peaked T wave in lead III", "Deep S wave in lead I, Q wave in lead II, and peaked T wave in lead III"], 0, "The S1Q3T3 pattern (deep S in I, Q wave and inverted T in III) is the classic ECG sign of acute right ventricular strain in PE.", "Davidson's, p. 620"],
+      [180, 5, 17, "The definitive management step in a COPD patient with pneumothorax is:", ["Placement of chest drainage tube under water seal", "O2 supplements", "Bronchodilators", "Pleural tap", "Antibiotics"], 0, "Secondary spontaneous pneumothorax in COPD patients requires intercostal chest tube drainage under water seal.", "Davidson's, p. 627"],
+      [181, 5, 18, "Regarding management of spontaneous pneumothorax:", ["High flow oxygen does not accelerate pleural air absorption", "Continuous bubbling after 24 hours is indication of surgery", "Percutaneous needle aspiration is an alternative to chest tube", "Chest drain can be clamped", "Remove after 24 hours of full expansion of lung"], 2, "Percutaneous needle aspiration is an effective first-line alternative to chest tube drainage in young patients with primary spontaneous pneumothorax.", "Davidson's, p. 626"],
+      [182, 5, 19, "Regarding classification of pneumothorax (PTX):", ["Primary spontaneous PTX occurs in the presence of overt lung disease", "Secondary spontaneous PTX occurs in the presence of overt lung disease", "Primary spontaneous PTX commonly occurs in tuberculosis", "Primary spontaneous PTX occurs usually in older patients", "Secondary spontaneous PTX is associated with lowest mortality rate"], 1, "Secondary spontaneous pneumothorax occurs in patients with underlying lung disease (e.g., COPD, TB) and carries a higher mortality rate.", "Davidson's, p. 625"],
+      [183, 5, 20, "A tall boy develops sudden-onset SOB and is diagnosed with a small primary spontaneous pneumothorax (<2 cm rim on CXR). Management:", ["Urgent needle aspiration decompression with tube placement", "Clamping of intercostal drain", "No treatment required", "Tube placement", "Repeating X-ray after 1 hour"], 0, "If the patient is symptomatic (dyspneic), urgent needle aspiration is indicated; if symptoms persist, a chest tube is placed.", "Bailey & Love's, p. 920"],
+      [184, 5, 21, "A female presents to the ER with shortness of breath after an RTA. Pneumothorax is suspected. What clinical finding most strongly suggests the diagnosis?", ["Absent breath sounds on the right", "Sucking sound at the site of injury", "Low respiratory rate", "Equal air sounds", "Chest pain"], 0, "Absent breath sounds on the affected side (with hyperresonance) is the most suggestive clinical finding of pneumothorax.", "Davidson, p. 625"],
+      [185, 5, 22, "On chest X-ray, opacity in the left upper zone with a raised left hemidiaphragm and tracheal deviation to the same side suggests:", ["Consolidation of left upper lobe", "Left-sided pleural effusion", "Bronchogenic carcinoma", "Left-sided fibrosis", "Collapse of the left lung"], 4, "Ipsilateral tracheal deviation, volume loss opacity, and elevated hemidiaphragm are classic radiological signs of lung collapse.", "Davidson's, p. 547"],
+      [186, 5, 23, "A 70-year-old immobile male after major pelvic surgery presents with central chest pain and severe dyspnea. Suspecting acute massive PE, what sign are you likely to find on physical exam?", ["Right ventricular gallop", "Right ventricular heave", "Soft P2 sound", "Bradycardia", "Decreased JVP"], 0, "Acute massive PE causes acute right heart strain with right ventricular gallop (S3), raised JVP, tachycardia, and loud P2.", "Davidson's, p. 619"],
+      [187, 5, 24, "Regarding primary spontaneous pneumothorax, which statement is appropriate?", ["Occurs following thoracic surgery or biopsy", "Occurs without evidence of overt lung disease", "Affects mainly older patients", "Has high mortality rates", "Usually associated with COPD & TB"], 1, "Primary spontaneous pneumothorax occurs without underlying lung disease, typically in tall young male smokers due to apical subpleural blebs.", "Davidson's, p. 625"],
+      [188, 5, 25, "A man recently returned from a long road trip and presents with breathlessness and chest pain for 3 days, with no prior cardiorespiratory disease. Likely diagnosis?", ["Pulmonary embolism", "Deep vein thrombosis", "Pneumothorax", "Acute bronchitis", "Myocardial infarction"], 0, "Prolonged immobility (long road trip) followed by acute dyspnea and chest pain strongly indicates pulmonary embolism.", "Davidson, p. 619"],
+      [189, 5, 26, "A 60-year-old male k/c of COPD presents with pleuritic chest pain and SOB. Exam: tachypnea, hyperresonant percussion, and absent breath sounds on the right. Likely condition?", ["Pulmonary embolism", "Pleural effusion", "Lung collapse", "Pneumonia", "Pneumothorax"], 4, "Hyperresonant percussion and absent breath sounds in a COPD patient with sudden pleuritic pain and SOB are diagnostic of secondary pneumothorax.", "Davidson's, p. 626"],
+      [190, 5, 27, "Indication for thrombolytic therapy in pulmonary embolism includes:", ["Acute massive PE with normal blood vessels", "Acute massive PE with shock", "Acute medium PE", "Chronic PE", "Acute small PE"], 1, "Thrombolytic therapy is indicated in acute massive PE complicated by hypotension or cardiogenic shock.", "Davidson's, p. 620"],
+      [191, 5, 28, "When is thrombolysis indicated in a patient with pulmonary embolism (PE)?", ["When the patient is in shock", "Positive venogram", "Chest pain", "Fever", "When there is hemoptysis"], 0, "Thrombolysis is indicated when a patient with massive PE is hemodynamically unstable or in shock.", "Davidson, p. 621"],
+      [192, 5, 29, "A 42-year-old female admitted for acute pancreatitis develops acute dyspnea on day 3. PaO2:FiO2 is 100 and PaO2 is 30 despite high-flow oxygen. Likely cause?", ["Acute respiratory distress syndrome", "Pulmonary embolism", "Bacterial pneumonia", "Pneumothorax", "Pulmonary edema"], 0, "Acute pancreatitis is a classic trigger for ARDS, characterized by refractory hypoxemia (PaO2/FiO2 <200) and bilateral infiltrates.", "Oxford Handbook, p. 186"],
+      [193, 5, 30, "All of the following are included in diagnostic criteria of ARDS EXCEPT:", ["Refractory hypoxemia (PaO2/FiO2 <200)", "Bilateral infiltrates on chest X-ray", "Lack of congestive cardiac failure", "Acute onset", "PCWP <19 mmHg"], 4, "The traditional cutoff is PCWP <18 mmHg (not <19 mmHg), alongside acute onset, PaO2/FiO2 <200, bilateral infiltrates, and absence of CHF.", "Oxford Handbook, p. 186"],
+      [194, 5, 31, "Pulmonary embolism with an identifiable and reversible risk factor requires anticoagulation for:", ["1 month", "6 months", "Lifelong", "3 months", "1 year"], 3, "Provoked PE with a reversible risk factor requires 3 months of anticoagulation (unprovoked: >3 months; malignancy: 6 months).", "Oxford Handbook, p. 191"],
+      [195, 5, 32, "Pulmonary embolism is ruled out if:", ["+ve D-dimer, High risk", "+ve D-dimer, Low risk", "+ve D-dimer", "-ve D-dimer, Low risk", "-ve D-dimer, High risk"], 3, "A negative D-dimer in a patient with low clinical pretest probability has a very high negative predictive value and safely rules out PE.", "Davidson's, p. 620"],
+      [196, 5, 33, "A patient bedridden for a year suddenly develops severe dyspnea. Most likely cause?", ["Pulmonary embolism", "Respiratory failure", "Lung collapse", "DVT", "COPD"], 0, "Prolonged immobilization/bed rest is a major risk factor for DVT and acute pulmonary embolism presenting with sudden dyspnea.", "Davidson's, p. 975"],
+      [197, 5, 34, "A patient diagnosed with Guillain-Barre syndrome develops shortness of breath 12 hours after admission. Most appropriate investigation at this point?", ["Arterial blood gas analysis", "Nerve conduction studies", "X-ray chest", "CT chest", "MRI spine"], 0, "ABG analysis (along with vital capacity monitoring) assesses for impending Type 2 hypercapnic respiratory failure from respiratory muscle paralysis.", "Davidson's, p. 565"],
+      [198, 5, 35, "An obese lady with untreated DVT now presents with SOB. What is the first-line diagnostic investigation?", ["Ventilation-perfusion scan", "Echocardiography", "CT angiography", "Ultrasound leg", "D-dimer levels"], 2, "CT pulmonary angiography (CTPA) is the first-line diagnostic imaging test for suspected pulmonary embolism.", "Davidson's, p. 620"],
+      [199, 5, 36, "Which of the following is NOT correct about DVT in pregnancy?", ["Oral anticoagulants are contraindicated", "Warfarin is the treatment of choice", "Diagnosed by Doppler ultrasound", "D-dimer is not helpful", "Predominantly affects left leg"], 1, "Warfarin is teratogenic and contraindicated in pregnancy; low-molecular-weight heparin (LMWH) is the treatment of choice.", "Davidson's, p. 1285"],
+      [200, 5, 37, "A young male presents with high-grade fever and productive cough for 10 days, dull percussion, and bronchial breathing. What pleural tap finding indicates empyema?", ["pH <7.2, LDH decreased, glucose decreased", "pH 7.2, LDH increased, glucose decreased", "pH <7.2, LDH decreased, glucose increased", "pH 7.2, LDH decreased, glucose decreased", "pH <7.2, LDH increased, glucose decreased"], 4, "Empyema / complicated parapneumonic effusion is characterized by pleural fluid pH <7.2, elevated LDH, and low glucose.", "Oxford Handbook, p. 193"],
+      [201, 5, 38, "Which of the following is a diagnostic feature of ARDS?", ["Diffuse infiltrates and PaO2/FiO2 <200", "PCWP greater than 18 mmHg", "Prominent pulmonary vessels", "Pink frothy sputum", "Dyspnea and tachycardia"], 0, "Diffuse bilateral pulmonary infiltrates with PaO2/FiO2 <200 (and PCWP <18 mmHg) are core diagnostic criteria for ARDS.", "Oxford Handbook, p. 186"],
+      [202, 5, 39, "Which statement is correct regarding chronic pulmonary embolism?", ["Exertional dyspnea with pulmonary trunk enlargement", "ECG shows S1Q3T3 waves", "Pleuritic chest pain", "Chest X-ray normal", "Presents with collapse"], 0, "Chronic thromboembolic pulmonary hypertension (CTEPH) presents with progressive exertional dyspnea and pulmonary trunk enlargement.", "Davidson's, p. 619"],
+      [203, 5, 40, "A 60-year-old male with COPD presents to the ER with severe SOB. ABGs: PaO2 42 mmHg, PaCO2 85 mmHg. Most likely diagnosis?", ["Hypercapnic respiratory failure", "Hypoxic respiratory failure", "Acute pulmonary embolism", "Acute asthma exacerbation", "Pneumonia with sepsis"], 0, "Low PaO2 (42 mmHg) with markedly elevated PaCO2 (85 mmHg) defines Type 2 (hypercapnic) respiratory failure.", "Davidson, p. 565"],
+      [204, 5, 41, "Regarding respiratory failure:", ["Type I respiratory failure needs high-flow oxygen (35–60%)", "Type I respiratory failure is associated with hypercapnia", "In Type II respiratory failure there is increased PaO2", "Controlled oxygen is delivered by simple face mask", "High-flow oxygen is delivered by nasal prongs"], 0, "Type I respiratory failure (hypoxemia without hypercapnia) is treated with high-concentration oxygen (35–60% by face mask).", "Davidson's, p. 565"],
+      [205, 5, 42, "The most common cause of chronic Type II respiratory failure is:", ["Respiratory depression", "Asthma", "COPD", "Heart failure", "Sleep apnea"], 2, "Severe COPD is the single most common cause of chronic Type II (hypercapnic) respiratory failure.", "Davidson's, p. 566"],
+      [206, 5, 43, "A 61-year-old male presents with central chest pain, SOB, cyanosis, BP 80/40 mmHg, and raised JVP. He is started on thrombolytics. What is the key indication for thrombolytics in PE?", ["Shortness of breath", "Cardiogenic shock", "Central chest pain", "Vitally stable", "Low-grade fever"], 1, "Cardiogenic/obstructive shock (hypotension) in acute massive PE is the primary indication for thrombolytic therapy.", "Davidson's, p. 621"],
+      [207, 5, 44, "Which of the following does NOT cause Type 1 respiratory failure?", ["Pulmonary fibrosis", "Myopathy/paralysis", "Pneumothorax", "ARDS", "Pneumonia"], 1, "Neuromuscular weakness (myopathy/paralysis) causes hypoventilation and Type 2 (hypercapnic) respiratory failure, not Type 1.", "Davidson's, p. 565"],
+      [208, 5, 45, "Which feature differentiates ARDS from cardiogenic pulmonary edema?", ["Capillary wedge pressure <18 mmHg", "Rales and rhonchi on auscultation", "Usually resolves with diuretics", "Patchy lung infiltrates", "Increased respiratory rate"], 0, "ARDS is non-cardiogenic pulmonary edema with a normal/low pulmonary capillary wedge pressure (<18 mmHg), unlike cardiogenic edema (>18 mmHg).", "MTB USMLE, p. 197"],
+      [209, 5, 46, "A patient presents with SOB. ABG shows PaO2 88 mmHg, PaCO2 55 mmHg, HCO3 36 mEq/L. What is likely the condition?", ["Type 2 respiratory failure with compensated respiratory acidosis", "Type 2 respiratory failure with uncompensated acidosis", "Type 1 respiratory failure with respiratory acidosis", "Type 1 respiratory failure with uncompensated acidosis"], 0, "Elevated PaCO2 (55 mmHg) with elevated HCO3 (36 mEq/L) indicates chronic Type 2 respiratory failure with renal compensation.", "FA Step 1"],
+      [210, 5, 47, "A patient presents with SOB; on CXR the trachea is shifted toward the right side and the apex of the heart is displaced laterally. What could be the cause?", ["Massive cardiomegaly", "Small pleural effusion", "Left lung collapse", "Left lung fibrosis", "Retrosternal thyroid"], 4, "A retrosternal thyroid (goiter) mass in the superior mediastinum can displace the trachea and mediastinal structures to the contralateral side.", "CXR Made Easy, p. 121"],
+
+      // ==================== CHAPTER 6: Lung Cancer (18) ====================
+      [211, 6, 1, "A 70-year-old male smoker presents with cough, hemoptysis, SOB, and weight loss for 9 months. O/E digital clubbing, dull percussion, and reduced breath sounds on the right. CXR shows pulmonary infiltrates and right hilar enlargement. Most likely diagnosis?", ["Bronchial carcinoma", "Bacterial pneumonia", "Sarcoidosis", "Tuberculosis", "Pneumothorax"], 0, "Chronic cough, hemoptysis, weight loss, clubbing, smoking history, and unilateral hilar enlargement are classic for bronchial carcinoma.", "Davidson's, p. 600"],
+      [212, 6, 2, "A 65-year-old man (40-pack-year smoker) presents with cough, hemoptysis, and weight loss for 3 months. CXR shows a suspicious right upper lobe mass. Best investigation to detect metastasis?", ["Chest CT and PET", "Chest CT", "Bronchoscopy", "Chest X-ray", "Fluoroscopy"], 0, "Combined CT and FDG-PET scan is the gold standard for detecting distant and nodal metastases in lung cancer staging.", "Davidson, p. 601"],
+      [213, 6, 3, "A young male presents with pain on inspiration and coughing, and pleurisy is noted on exam. Which statement is correct regarding pleurisy?", ["Diagnostic feature of myocardial infarction", "It is not associated with asbestos exposure", "It is a physical finding in pleural effusion", "Can be relieved by taking deep breaths", "Also known as pericardial friction rub"], 2, "Pleurisy (pleural rub/pleuritic pain) is a clinical finding associated with pleural inflammation and early pleural effusion.", "Davidson's, p. 563"],
+      [214, 6, 4, "Which lung cancer is low grade, has no association with smoking, and is central in location?", ["Bronchial carcinoid tumor", "Squamous cell lung Ca", "Large-cell lung Ca", "Small cell lung Ca", "Adenocarcinoma"], 0, "Bronchial carcinoid tumors are low-grade neuroendocrine tumors, centrally located, and unrelated to smoking.", "FA Step 1"],
+      [215, 6, 5, "An old man with bronchogenic carcinoma becomes more dyspneic over 3 days. CXR shows an elevated left hemidiaphragm. Likely cause?", ["Eventration of diaphragm", "Secondaries in stomach", "Phrenic nerve paralysis", "Subphrenic abscess", "Pulmonary infarction"], 2, "Mediastinal tumor invasion of the phrenic nerve causes hemidiaphragm paralysis and elevation on CXR.", "Davidson's, p. 601"],
+      [216, 6, 6, "Diagnostic investigation for central bronchial carcinoma:", ["Bronchoscopy and biopsy", "Cells from BAL", "Chest X-ray", "Ultrasound", "CT scan chest"], 0, "Bronchoscopy with tissue biopsy is the diagnostic test of choice for centrally located bronchial carcinoma.", "Kaplan, p. 359"],
+      [217, 6, 7, "Initial investigation of choice for superior vena cava (SVC) syndrome is:", ["CT with contrast", "Chest X-ray", "MRI neck", "Venography", "HRCT chest"], 0, "Contrast-enhanced CT thorax is the investigation of choice to confirm SVC obstruction and identify the underlying mass or thrombus.", "Davidson's, p. 1325"],
+      [218, 6, 8, "Which of the following is a non-metastatic extrapulmonary manifestation of squamous cell carcinoma of the lung?", ["Cushing syndrome", "Nephrogenic DI", "Hypercalcemia", "SIADH", "Gynecomastia"], 2, "Squamous cell lung carcinoma classically causes paraneoplastic hypercalcemia via PTHrP secretion.", "FA Step 1"],
+      [219, 6, 9, "A 60-year-old chronic smoker presents with a 2-month persistent cough and a right hilar mass on CXR. What is the most common initial symptom of bronchial carcinoma?", ["Shortness of breath", "Cough", "Hemoptysis", "Chest pain", "Weight loss"], 1, "Cough is the most common initial presenting symptom of bronchial carcinoma due to airway irritation by the tumor.", "Davidson, p. 600"],
+      [220, 6, 10, "A 68-year-old male presents with diffuse alveolar involvement and columnar mucin-producing cells occupying alveolar spaces without invading stroma or vessels. Which carcinoma is most likely?", ["Bronchoalveolar", "Adenocarcinoma", "Oat cell", "Large cell", "Squamous cell"], 0, "Columnar mucin-producing cells growing along intact alveolar walls (lepidic pattern) without stromal invasion is classic for bronchoalveolar carcinoma (now adenocarcinoma in situ).", "FA Step 1"],
+      [221, 6, 11, "Most common paraneoplastic syndrome associated with small cell lung carcinoma:", ["Syndrome of inappropriate ADH secretion", "Ectopic ACTH secretion", "Digital clubbing", "Hypercalcemia", "Carcinoid syndrome"], 0, "SIADH (causing hyponatremia) is the most common paraneoplastic syndrome associated with small cell lung cancer.", "NCBI"],
+      [222, 6, 12, "Which of the following is the best management for resectable non-small cell lung cancer (NSCLC)?", ["Surgery combined with chemotherapy", "Endobronchial stents", "Radiotherapy", "Laser therapy", "Chemotherapy"], 0, "Surgical resection combined with adjuvant chemotherapy is the treatment of choice for stages I–IIIA NSCLC.", "Medscape"],
+      [223, 6, 13, "A male known case of lymphoma presents with SOB, cyanosis, and raised JVP (SVC syndrome). Best management option?", ["Chemotherapy", "Radiotherapy", "Diuretics", "Surgery", "Stenting"], 0, "Lymphoma (and SCLC) causing SVC syndrome responds rapidly to systemic chemotherapy; other solid tumors often require radiotherapy or stenting.", "Davidson's Medicine, p. 1327"],
+      [224, 6, 14, "Which of the following is a correct match of paraneoplastic syndrome with lung cancer?", ["Digital clubbing present in all small cell carcinoma", "Cushing syndrome – squamous cell Ca", "Lambert-Eaton – Small cell lung Ca", "SIADH – Adenocarcinoma", "Hypercalcemia – small cell Ca"], 2, "Lambert-Eaton myasthenic syndrome (anti-VGCC antibodies) is classically associated with small cell lung cancer (along with SIADH and ectopic ACTH).", "FA Step 1"],
+      [225, 6, 15, "A 50-year-old male smoker/farmer presents with 6 months of productive cough, SOB, temporal wasting, and an upper-lobe cavitary lesion unresponsive to anti-TB treatment. Most likely diagnosis?", ["Wegener's granulomatosis", "Pulmonary tuberculosis", "Aspergilloma", "COPD", "Lung Ca"], 4, "A cavitary upper-lobe lesion in a smoker with temporal wasting that fails to respond to ATT strongly indicates lung cancer (especially squamous cell carcinoma).", "Davidson's, p. 600"],
+      [226, 6, 16, "Which of the following is a rare paraneoplastic manifestation in bronchial carcinoma?", ["Lambert-Eaton syndrome", "SIADH", "ACTH", "Hypercalcemia", "Hypoglycemia"], 4, "Hypoglycemia is a rare paraneoplastic manifestation of lung cancer compared to SIADH, ectopic ACTH, hypercalcemia, and Lambert-Eaton syndrome.", "Davidson's, p. 601"],
+      [227, 6, 17, "A 55-year-old former smoker (40 pack-years) presents with fever, chills, and colored sputum. CXR shows a 2 cm hilar mass and right lower lobe infiltrate. Most likely underlying diagnosis?", ["Chronic obstructive pulmonary disease", "Bronchial carcinoma", "Tuberculosis lung", "Pneumonia", "Bronchiectasis"], 1, "A 2 cm hilar mass with post-obstructive pneumonia in a 40-pack-year smoker points to bronchial carcinoma.", "Davidson's"],
+      [228, 6, 18, "A 64-year-old male smoker presents with chronic cough and hoarseness (left vocal cord paralysis). CT shows a 1.8 cm lesion in the left middle zone without metastatic disease. Most appropriate treatment?", ["Chemotherapy and radiotherapy", "Lung resection", "Chemotherapy", "Irradiation", "Lung transplant"], 1, "Invasion of the recurrent laryngeal nerve classifies this non-metastatic lesion as Stage IIIA (T4N0M0), where surgical resection (with multimodality therapy) is appropriate.", "Harrison, p. 549"]
+    ];
+
+    const QUESTIONS = RAW_QUESTIONS.map(q => ({
+      id: q[0], ch: q[1], qNum: q[2], stem: q[3], options: q[4], ansIndex: q[5], explanation: q[6], ref: q[7]
+    }));
+    const QUESTION_MAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+
+    /*************************************************************************
+     * APPLICATION STATE & PERSISTENCE (localStorage)
+     *************************************************************************/
+    const STORAGE_KEY = 'medbank_med1_pulmonology_ch1_6_v1';
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    let state = {
+      answers: {},        // { [qId]: selectedOptionIndex }
+      examSubmitted: false,
+      currentIndex: 0,    // index within activeQueue
+      mode: 'practice',   // 'practice' | 'exam' | 'drill'
+      chapterFilter: 0,   // 0 = all, 1..6 = specific chapter
+      timerSeconds: 0,
+      darkMode: false,
+      wrongBank: {}       // { [qId]: { misses: number, starred: boolean } }
+    };
+
+    let timerPaused = false;
+    let timerInterval = null;
+    let navigatorOpen = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            answers: parsed.answers || {},
+            examSubmitted: Boolean(parsed.examSubmitted),
+            currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : 0,
+            mode: ['practice', 'exam', 'drill'].includes(parsed.mode) ? parsed.mode : 'practice',
+            chapterFilter: Number.isInteger(parsed.chapterFilter) ? parsed.chapterFilter : 0,
+            timerSeconds: typeof parsed.timerSeconds === 'number' ? parsed.timerSeconds : 0,
+            darkMode: Boolean(parsed.darkMode),
+            wrongBank: parsed.wrongBank || {}
+          };
+          return true;
+        }
+      } catch (e) {
+        console.error('Failed to load saved state:', e);
+      }
+      return false;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /*************************************************************************
+     * HELPERS
+     *************************************************************************/
+    function isInWrongBank(qId) {
+      const entry = state.wrongBank[qId];
+      return Boolean(entry && (entry.misses > 0 || entry.starred));
+    }
+
+    function getWrongBankCount() {
+      return Object.keys(state.wrongBank).filter(id => isInWrongBank(id)).length;
+    }
+
+    function getActiveQueue() {
+      let list = QUESTIONS;
+      if (state.chapterFilter !== 0) {
+        list = list.filter(q => q.ch === state.chapterFilter);
+      }
+      if (state.mode === 'drill') {
+        list = list.filter(q => isInWrongBank(q.id));
+      }
+      return list;
+    }
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function formatShortTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}h ${m}m ${s}s`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold animate-fade-slide ${colors[type] || colors.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    /*************************************************************************
+     * THEME & TIMER
+     *************************************************************************/
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(state.timerSeconds);
+      const iconEl = document.getElementById('timerIcon');
+      const badgeEl = document.getElementById('pausedBadge');
+      if (timerPaused) {
+        iconEl.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        badgeEl.classList.remove('hidden');
+      } else {
+        iconEl.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        badgeEl.classList.add('hidden');
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!timerPaused) {
+          state.timerSeconds++;
+          updateTimerUI();
+          saveState();
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      timerPaused = !timerPaused;
+      updateTimerUI();
+    }
+
+    /*************************************************************************
+     * RENDERING
+     *************************************************************************/
+    function renderChapterBar() {
+      const bar = document.getElementById('chapterFilterBar');
+      bar.innerHTML = '';
+      Object.entries(CHAPTERS).forEach(([chKey, info]) => {
+        const chNum = Number(chKey);
+        const active = state.chapterFilter === chNum;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          active
+            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+        }`;
+        btn.textContent = `${info.short} [${info.count}]`;
+        btn.onclick = () => {
+          state.chapterFilter = chNum;
+          state.currentIndex = 0;
+          saveState();
+          renderAll();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderModeButtons() {
+      const modes = [
+        { id: 'modePracticeBtn', key: 'practice' },
+        { id: 'modeExamBtn', key: 'exam' },
+        { id: 'modeDrillBtn', key: 'drill' }
+      ];
+      modes.forEach(m => {
+        const el = document.getElementById(m.id);
+        if (state.mode === m.key) {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm flex items-center gap-1.5';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+        }
+      });
+      document.getElementById('wrongBankBadge').textContent = getWrongBankCount();
+    }
+
+    function renderHeaderProgress() {
+      const answeredCount = Object.keys(state.answers).length;
+      const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+      document.getElementById('headerProgressText').textContent = `${answeredCount} / ${QUESTIONS.length} answered`;
+      document.getElementById('headerProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderNavigator(queue) {
+      const panel = document.getElementById('navigatorPanel');
+      panel.classList.toggle('hidden', !navigatorOpen);
+      if (!navigatorOpen) return;
+
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = '';
+      const showCorrectness = state.mode === 'practice' || state.mode === 'drill' || (state.mode === 'exam' && state.examSubmitted);
+
+      queue.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const wb = state.wrongBank[q.id];
+        const isCurrent = idx === state.currentIndex;
+
+        let colorCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        if (ans !== undefined) {
+          if (showCorrectness) {
+            colorCls = ans === q.ansIndex
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            colorCls = 'bg-blue-500 text-white border-blue-600';
+          }
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `relative h-9 rounded-lg border text-xs font-bold transition flex items-center justify-center ${colorCls} ${
+          isCurrent ? 'ring-2 ring-blue-600 dark:ring-blue-400 ring-offset-1 dark:ring-offset-slate-900' : ''
+        }`;
+        btn.textContent = q.id;
+        btn.title = `Q${q.id} (${CHAPTERS[q.ch].short})`;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          saveState();
+          renderAll();
+        };
+
+        if (wb && wb.starred) {
+          const dot = document.createElement('span');
+          dot.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white dark:border-slate-900';
+          btn.appendChild(dot);
+        }
+        if (wb && wb.misses > 0) {
+          const missDot = document.createElement('span');
+          missDot.className = 'absolute -bottom-1 -right-1 px-1 text-[9px] leading-tight rounded-full bg-rose-700 text-white font-bold';
+          missDot.textContent = `${wb.misses}×`;
+          btn.appendChild(missDot);
+        }
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderExamResults() {
+      const panel = document.getElementById('examResultsPanel');
+      if (state.mode !== 'exam' || !state.examSubmitted) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const queue = getActiveQueue();
+      let correct = 0;
+      const missedList = [];
+      const chStats = {};
+      for (let c = 1; c <= 6; c++) chStats[c] = { total: 0, correct: 0 };
+
+      queue.forEach(q => {
+        chStats[q.ch].total++;
+        const ans = state.answers[q.id];
+        if (ans === q.ansIndex) {
+          correct++;
+          chStats[q.ch].correct++;
+        } else {
+          missedList.push(q);
+        }
+      });
+
+      const pct = queue.length ? Math.round((correct / queue.length) * 100) : 0;
+
+      let chHtml = '';
+      for (let c = 1; c <= 6; c++) {
+        if (chStats[c].total === 0) continue;
+        const cpct = Math.round((chStats[c].correct / chStats[c].total) * 100);
+        chHtml += `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="truncate pr-2">${CHAPTERS[c].short}</span>
+              <span>${chStats[c].correct}/${chStats[c].total} (${cpct}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full ${cpct >= 70 ? 'bg-emerald-500' : cpct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}" style="width:${cpct}%"></div>
+            </div>
+          </div>`;
+      }
+
+      let missedHtml = '';
+      if (missedList.length === 0) {
+        missedHtml = `<p class="text-sm text-emerald-600 dark:text-emerald-400 font-semibold">Perfect score! You did not miss any questions.</p>`;
+      } else {
+        missedHtml = missedList.map(q => {
+          const userAns = state.answers[q.id];
+          const userText = userAns !== undefined ? `${LETTERS[userAns]}. ${q.options[userAns]}` : 'Unanswered';
+          return `
+            <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-rose-700 dark:text-rose-300">Q${q.id} • ${CHAPTERS[q.ch].short}</span>
+                <span class="text-slate-500 dark:text-slate-400">${q.ref}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${q.stem}</p>
+              <p class="text-xs text-rose-700 dark:text-rose-300"><strong>Your answer:</strong> ${userText}</p>
+              <p class="text-xs text-emerald-700 dark:text-emerald-300"><strong>Correct answer:</strong> ${LETTERS[q.ansIndex]}. ${q.options[q.ansIndex]}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 pt-1">${q.explanation}</p>
+            </div>`;
+        }).join('');
+      }
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Exam Results</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">${correct} / ${queue.length} (${pct}%)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Time elapsed: ${formatShortTime(state.timerSeconds)} • Missed/Unanswered: ${missedList.length}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="reviewMissedDrillBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition">
+              Review Missed in Drill Mode
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold mb-2.5">Per-Chapter Accuracy</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${chHtml}</div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold mb-2.5">Missed & Unanswered Questions (${missedList.length})</h3>
+          <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">${missedHtml}</div>
+        </div>
+      `;
+
+      panel.classList.remove('hidden');
+      const drillBtn = document.getElementById('reviewMissedDrillBtn');
+      if (drillBtn) {
+        drillBtn.onclick = () => {
+          state.mode = 'drill';
+          state.chapterFilter = 0;
+          state.currentIndex = 0;
+          saveState();
+          renderAll();
+        };
+      }
+    }
+
+    function renderQuestionCard(queue) {
+      const card = document.getElementById('questionCard');
+      const emptyDrill = document.getElementById('emptyDrillPanel');
+
+      if (queue.length === 0) {
+        card.classList.add('hidden');
+        emptyDrill.classList.remove('hidden');
+        return;
+      }
+
+      emptyDrill.classList.add('hidden');
+      card.classList.remove('hidden');
+
+      if (state.currentIndex >= queue.length) state.currentIndex = queue.length - 1;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = queue[state.currentIndex];
+      const selected = state.answers[q.id];
+      const wb = state.wrongBank[q.id] || { misses: 0, starred: false };
+      const inBank = isInWrongBank(q.id);
+      const reveal = (state.mode === 'practice' || state.mode === 'drill') ? (selected !== undefined) : state.examSubmitted;
+
+      // Meta badges
+      document.getElementById('qCounterBadge').textContent = `Q ${state.currentIndex + 1} / ${queue.length} (ID #${q.id})`;
+      document.getElementById('qChapterBadge').textContent = CHAPTERS[q.ch].name;
+
+      const missBadge = document.getElementById('qMissBadge');
+      if (wb.misses > 0) {
+        missBadge.textContent = `Missed ${wb.misses}×`;
+        missBadge.classList.remove('hidden');
+      } else {
+        missBadge.classList.add('hidden');
+      }
+
+      // Mastered button
+      document.getElementById('masteredBtn').classList.toggle('hidden', !inBank);
+
+      // Star button
+      const starIcon = document.getElementById('starIcon');
+      if (wb.starred) {
+        starIcon.classList.remove('text-slate-400');
+        starIcon.classList.add('text-amber-400');
+        starIcon.setAttribute('fill', 'currentColor');
+      } else {
+        starIcon.classList.add('text-slate-400');
+        starIcon.classList.remove('text-amber-400');
+        starIcon.setAttribute('fill', 'none');
+      }
+
+      // Stem
+      document.getElementById('qStem').textContent = q.stem;
+
+      // Options
+      const optsContainer = document.getElementById('optionsContainer');
+      optsContainer.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 text-slate-800 dark:text-slate-100';
+        let badgeCls = 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+
+        if (reveal) {
+          if (idx === q.ansIndex) {
+            cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100';
+            badgeCls = 'bg-emerald-600 text-white';
+          } else if (idx === selected && selected !== q.ansIndex) {
+            cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100';
+            badgeCls = 'bg-rose-600 text-white';
+          } else {
+            cls = 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 opacity-75';
+          }
+        } else if (idx === selected) {
+          cls = 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-950 dark:text-blue-100 ring-1 ring-blue-600';
+          badgeCls = 'bg-blue-600 text-white';
+        }
+
+        btn.className = `w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${LETTERS[idx]}</span>
+          <span class="text-sm sm:text-[15px] leading-snug font-medium flex-1">${optText}</span>
+        `;
+        btn.onclick = () => selectOption(q, idx);
+        optsContainer.appendChild(btn);
+      });
+
+      // Explanation Box
+      const expBox = document.getElementById('explanationBox');
+      if (reveal) {
+        const isCorrect = selected === q.ansIndex;
+        expBox.classList.remove('hidden', 'border-emerald-200', 'bg-emerald-50/70', 'dark:border-emerald-900', 'dark:bg-emerald-950/30', 'border-rose-200', 'bg-rose-50/70', 'dark:border-rose-900', 'dark:bg-rose-950/30');
+        if (isCorrect) {
+          expBox.classList.add('border-emerald-200', 'bg-emerald-50/70', 'dark:border-emerald-900', 'dark:bg-emerald-950/30');
+          document.getElementById('explanationStatus').className = 'text-sm font-bold text-emerald-700 dark:text-emerald-300';
+          document.getElementById('explanationStatus').textContent = `✓ Correct — Answer: ${LETTERS[q.ansIndex]}`;
+        } else {
+          expBox.classList.add('border-rose-200', 'bg-rose-50/70', 'dark:border-rose-900', 'dark:bg-rose-950/30');
+          document.getElementById('explanationStatus').className = 'text-sm font-bold text-rose-700 dark:text-rose-300';
+          document.getElementById('explanationStatus').textContent = selected === undefined
+            ? `Unanswered — Correct Answer: ${LETTERS[q.ansIndex]}`
+            : `✗ Incorrect — Correct Answer: ${LETTERS[q.ansIndex]}`;
+        }
+        document.getElementById('explanationRef').textContent = `Ref: ${q.ref}`;
+        document.getElementById('explanationText').textContent = q.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // Footer Navigation Buttons
+      document.getElementById('prevBtn').disabled = state.currentIndex <= 0;
+      document.getElementById('nextBtn').disabled = state.currentIndex >= queue.length - 1;
+
+      const submitBtn = document.getElementById('submitExamBtn');
+      submitBtn.classList.toggle('hidden', !(state.mode === 'exam' && !state.examSubmitted));
+    }
+
+    function renderAll() {
+      const queue = getActiveQueue();
+      renderChapterBar();
+      renderModeButtons();
+      renderHeaderProgress();
+      renderNavigator(queue);
+      renderExamResults();
+      renderQuestionCard(queue);
+    }
+
+    /*************************************************************************
+     * USER ACTIONS
+     *************************************************************************/
+    function selectOption(q, optIdx) {
+      if (state.mode === 'exam' && state.examSubmitted) return;
+
+      const prevAns = state.answers[q.id];
+      state.answers[q.id] = optIdx;
+
+      // In Practice/Drill mode, log wrong answer immediately
+      if (state.mode === 'practice' || state.mode === 'drill') {
+        if (optIdx !== q.ansIndex && prevAns !== optIdx) {
+          if (!state.wrongBank[q.id]) state.wrongBank[q.id] = { misses: 0, starred: false };
+          state.wrongBank[q.id].misses += 1;
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function submitExam() {
+      const queue = getActiveQueue();
+      queue.forEach(q => {
+        const ans = state.answers[q.id];
+        if (ans !== q.ansIndex) {
+          if (!state.wrongBank[q.id]) state.wrongBank[q.id] = { misses: 0, starred: false };
+          state.wrongBank[q.id].misses += 1;
+        }
+      });
+      state.examSubmitted = true;
+      timerPaused = true;
+      updateTimerUI();
+      saveState();
+      renderAll();
+      showToast('Exam submitted! Score breakdown ready.', 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleStarCurrent() {
+      const queue = getActiveQueue();
+      if (!queue.length) return;
+      const q = queue[state.currentIndex];
+      if (!state.wrongBank[q.id]) state.wrongBank[q.id] = { misses: 0, starred: false };
+      state.wrongBank[q.id].starred = !state.wrongBank[q.id].starred;
+      if (!state.wrongBank[q.id].starred && state.wrongBank[q.id].misses === 0) {
+        delete state.wrongBank[q.id];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function markCurrentMastered() {
+      const queue = getActiveQueue();
+      if (!queue.length) return;
+      const q = queue[state.currentIndex];
+      delete state.wrongBank[q.id];
+      saveState();
+      showToast(`Q#${q.id} marked as mastered and removed from Wrong Bank.`, 'success');
+      renderAll();
+    }
+
+    function copyAnkiCurrent() {
+      const queue = getActiveQueue();
+      if (!queue.length) return;
+      const q = queue[state.currentIndex];
+      const correctText = q.options[q.ansIndex];
+      const ankiPayload =
+`=== BASIC CARD ===
+Front: ${q.stem}
+Back: ${LETTERS[q.ansIndex]}. ${correctText}
+
+Explanation: ${q.explanation}
+Reference: ${q.ref} (${CHAPTERS[q.ch].name})
+
+=== CLOZE DELETION CARD ===
+Text: ${q.stem} → {{c1::${correctText}}}
+Extra: ${q.explanation} (Ref: ${q.ref})`;
+
+      const ok = copyTextToClipboard(ankiPayload);
+      const label = document.getElementById('ankiCopyText');
+      if (ok) {
+        label.textContent = 'Copied!';
+        showToast('Basic + Cloze Anki cards copied to clipboard!', 'success');
+        setTimeout(() => { label.textContent = 'Copy Anki'; }, 1600);
+      } else {
+        showToast('Copy failed. Please try again.', 'error');
+      }
+    }
+
+    function showWelcomeBannerIfNeeded() {
+      const answeredIds = Object.keys(state.answers);
+      if (answeredIds.length === 0 && state.timerSeconds === 0) return;
+
+      let correct = 0;
+      answeredIds.forEach(id => {
+        const q = QUESTION_MAP[id];
+        if (q && state.answers[id] === q.ansIndex) correct++;
+      });
+      const acc = answeredIds.length ? Math.round((correct / answeredIds.length) * 100) : 0;
+
+      document.getElementById('welcomeBackStats').textContent =
+        `${answeredIds.length} / ${QUESTIONS.length} answered • ${acc}% accuracy • ${formatShortTime(state.timerSeconds)} studied`;
+      document.getElementById('welcomeBackBanner').classList.remove('hidden');
+    }
+
+    function jumpToFirstUnanswered() {
+      state.mode = state.mode === 'drill' ? 'practice' : state.mode;
+      const queue = getActiveQueue();
+      const firstIdx = queue.findIndex(q => state.answers[q.id] === undefined);
+      if (firstIdx !== -1) {
+        state.currentIndex = firstIdx;
+        showToast(`Jumped to Q#${queue[firstIdx].id}`, 'info');
+      } else {
+        showToast('All questions in this view are already answered!', 'success');
+      }
+      document.getElementById('welcomeBackBanner').classList.add('hidden');
+      saveState();
+      renderAll();
+    }
+
+    function exportJSONBackup() {
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `medbank_pulmonology_ch1_6_backup_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!', 'success');
+    }
+
+    function importJSONBackup(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !('answers' in parsed)) {
+            throw new Error('Invalid backup format');
+          }
+          state = {
+            answers: parsed.answers || {},
+            examSubmitted: Boolean(parsed.examSubmitted),
+            currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : 0,
+            mode: ['practice', 'exam', 'drill'].includes(parsed.mode) ? parsed.mode : 'practice',
+            chapterFilter: Number.isInteger(parsed.chapterFilter) ? parsed.chapterFilter : 0,
+            timerSeconds: typeof parsed.timerSeconds === 'number' ? parsed.timerSeconds : 0,
+            darkMode: Boolean(parsed.darkMode),
+            wrongBank: parsed.wrongBank || {}
+          };
+          saveState();
+          applyTheme();
+          updateTimerUI();
+          renderAll();
+          showToast('Backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function performReset(clearWrongBank) {
+      state.answers = {};
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+      state.timerSeconds = 0;
+      if (clearWrongBank) {
+        state.wrongBank = {};
+        if (state.mode === 'drill') state.mode = 'practice';
+      }
+      timerPaused = false;
+      document.getElementById('resetModal').classList.add('hidden');
+      document.getElementById('welcomeBackBanner').classList.add('hidden');
+      saveState();
+      updateTimerUI();
+      renderAll();
+      showToast(clearWrongBank ? 'Full reset complete.' : 'Quiz reset (Wrong Bank preserved).', 'info');
+    }
+
+    /*************************************************************************
+     * EVENT LISTENERS & KEYBOARD SHORTCUTS
+     *************************************************************************/
+    document.getElementById('timerBtn').onclick = toggleTimer;
+    document.getElementById('navToggleBtn').onclick = () => {
+      navigatorOpen = !navigatorOpen;
+      renderNavigator(getActiveQueue());
+    };
+    document.getElementById('themeToggleBtn').onclick = () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    };
+    document.getElementById('modePracticeBtn').onclick = () => {
+      state.mode = 'practice'; state.currentIndex = 0; saveState(); renderAll();
+    };
+    document.getElementById('modeExamBtn').onclick = () => {
+      state.mode = 'exam'; state.currentIndex = 0; saveState(); renderAll();
+    };
+    document.getElementById('modeDrillBtn').onclick = () => {
+      state.mode = 'drill'; state.currentIndex = 0; saveState(); renderAll();
+    };
+    document.getElementById('returnPracticeBtn').onclick = () => {
+      state.mode = 'practice'; state.currentIndex = 0; saveState(); renderAll();
+    };
+    document.getElementById('prevBtn').onclick = () => {
+      if (state.currentIndex > 0) { state.currentIndex--; saveState(); renderAll(); }
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      const q = getActiveQueue();
+      if (state.currentIndex < q.length - 1) { state.currentIndex++; saveState(); renderAll(); }
+    };
+    document.getElementById('submitExamBtn').onclick = submitExam;
+    document.getElementById('starBtn').onclick = toggleStarCurrent;
+    document.getElementById('masteredBtn').onclick = markCurrentMastered;
+    document.getElementById('ankiCopyBtn').onclick = copyAnkiCurrent;
+    document.getElementById('jumpUnansweredBtn').onclick = jumpToFirstUnanswered;
+    document.getElementById('dismissWelcomeBtn').onclick = () => {
+      document.getElementById('welcomeBackBanner').classList.add('hidden');
+    };
+    document.getElementById('exportBtn').onclick = exportJSONBackup;
+    document.getElementById('importBtn').onclick = () => document.getElementById('jsonImportInput').click();
+    document.getElementById('jsonImportInput').onchange = (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importJSONBackup(e.target.files[0]);
+        e.target.value = '';
+      }
+    };
+    document.getElementById('resetBtn').onclick = () => document.getElementById('resetModal').classList.remove('hidden');
+    document.getElementById('resetCancelBtn').onclick = () => document.getElementById('resetModal').classList.add('hidden');
+    document.getElementById('resetKeepWrongBtn').onclick = () => performReset(false);
+    document.getElementById('resetClearAllBtn').onclick = () => performReset(true);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (!document.getElementById('resetModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') document.getElementById('resetModal').classList.add('hidden');
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      const queue = getActiveQueue();
+
+      if (key === ' ') {
+        e.preventDefault();
+        toggleTimer();
+      } else if (key === 'n') {
+        e.preventDefault();
+        navigatorOpen = !navigatorOpen;
+        renderNavigator(queue);
+      } else if (key === 's') {
+        e.preventDefault();
+        toggleStarCurrent();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (state.currentIndex > 0) { state.currentIndex--; saveState(); renderAll(); }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (state.currentIndex < queue.length - 1) { state.currentIndex++; saveState(); renderAll(); }
+      } else if (queue.length > 0) {
+        const q = queue[state.currentIndex];
+        let optIdx = -1;
+        if (['a', 'b', 'c', 'd', 'e'].includes(key)) optIdx = ['a', 'b', 'c', 'd', 'e'].indexOf(key);
+        if (['1', '2', '3', '4', '5'].includes(key)) optIdx = Number(key) - 1;
+        if (optIdx >= 0 && optIdx < q.options.length) {
+          e.preventDefault();
+          selectOption(q, optIdx);
+        }
+      }
+    });
+
+    /*************************************************************************
+     * INITIALIZATION
+     *************************************************************************/
+    (function init() {
+      const hadSaved = loadState();
+      applyTheme();
+      updateTimerUI();
+      renderAll();
+      if (hadSaved) showWelcomeBannerIfNeeded();
+      startTimer();
+    })();
+  </script>
+</body>
+</html>
